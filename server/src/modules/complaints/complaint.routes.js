@@ -16,6 +16,9 @@ export function createComplaintRouter(storageAdapter = objectStorage) {
   router.get('/summary', controller.summary);
   router.get('/', validate(listComplaintsSchema, 'query'), controller.list);
   router.get('/:id/timeline', validate(complaintIdSchema, 'params'), controller.timeline);
+
+  router.post('/:id/ai-assessment/refresh',validate(complaintIdSchema, 'params'),controller.refreshAiAssessment);
+
   router.get('/:id/ai-assessment', validate(complaintIdSchema, 'params'), controller.getAiAssessment);
   router.get('/:id/resolution', validate(complaintIdSchema, 'params'), resolutionController.getResolution);
   router.post('/:id/resolution-verification', validate(complaintIdSchema, 'params'),

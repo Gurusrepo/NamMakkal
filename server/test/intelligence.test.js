@@ -19,7 +19,10 @@ const { migrateDatabase } = await import('../src/database/migrate.js');
 migrateDatabase(db);
 const { assessmentSchema, geminiResponseSchema } = await import('../src/modules/intelligence/intelligence.validation.js');
 const { processNextAssessment, recoverInterruptedAssessments } = await import('../src/modules/intelligence/intelligence.worker.js');
-const { getOwnedAssessment } = await import('../src/modules/intelligence/intelligence.service.js');
+const {
+  getOwnedAssessment,
+  refreshOwnedAssessment
+} = await import('../src/modules/intelligence/intelligence.service.js');
 const { classifyComplaint, classifyProviderError, redactPersonalDetails } = await import('../src/services/geminiProvider.js');
 
 const validAssessment = {
@@ -193,4 +196,68 @@ test('PROCESSING assessments are returned to PENDING for restart recovery', () =
   db.prepare(`UPDATE complaint_ai_assessments SET updated_at = '2000-01-01T00:00:00.000Z' WHERE id = ?`).run(assessmentId);
   recoverInterruptedAssessments();
   assert.equal(db.prepare('SELECT status FROM complaint_ai_assessments WHERE id = ?').get(assessmentId).status, 'PENDING');
+});
+
+
+test('citizen can refresh a completed assessment without overwriting history', () => {
+  const { complaintId, assessmentId } = addComplaint(1, 'SUCCEEDED');
+
+  const refreshed = refreshOwnedAssessment(1, complaintId);
+
+  assert.equal(refreshed.status, 'PENDING');
+  assert.ok(refreshed.id > assessmentId);
+
+  const previous = db.prepare(`
+    SELECT status FROM complaint_ai_assessments WHERE id = ?
+  `).get(assessmentId);
+
+  assert.equal(previous.status, 'SUCCEEDED');
+  assert.equal(getOwnedAssessment(1, complaintId).status, 'PENDING');
+});
+
+test('citizen can retry a failed assessment', () => {
+  const { complaintId } = addComplaint(1, 'FAILED');
+
+  const refreshed = refreshOwnedAssessment(1, complaintId);
+
+  assert.equal(refreshed.status, 'PENDING');
+  assert.equal(getOwnedAssessment(1, complaintId).status, 'PENDING');
+});
+
+test('refresh rejects duplicate requests while assessment is pending or processing', () => {
+  for (const status of ['PENDING', 'PROCESSING']) {
+    const { complaintId } = addComplaint(1, status);
+
+    assert.throws(
+      () => refreshOwnedAssessment(1, complaintId),
+      (error) => {
+        assert.equal(error.status, 409);
+        assert.equal(error.code, 'ASSESSMENT_ALREADY_IN_PROGRESS');
+        return true;
+      }
+    );
+
+    const count = db.prepare(`
+      SELECT COUNT(*) AS count
+      FROM complaint_ai_assessments
+      WHERE complaint_id = ?
+    `).get(complaintId).count;
+
+    assert.equal(count, 1);
+  }
+});
+
+test('refresh cannot access another citizen complaint', () => {
+  const { complaintId } = addComplaint(1, 'FAILED');
+
+  assert.equal(refreshOwnedAssessment(2, complaintId), null);
+
+  assert.equal(
+    db.prepare(`
+      SELECT COUNT(*) AS count
+      FROM complaint_ai_assessments
+      WHERE complaint_id = ?
+    `).get(complaintId).count,
+    1
+  );
 });

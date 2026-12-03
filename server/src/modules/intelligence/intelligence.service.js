@@ -44,3 +44,62 @@ export function getOwnedAssessment(userId, complaintId) {
   }
   return result;
 }
+
+
+const findOwnedComplaintForRefresh = db.prepare(`
+  SELECT id
+  FROM complaints
+  WHERE id = ? AND user_id = ?
+`);
+
+const findLatestAssessmentForRefresh = db.prepare(`
+  SELECT id, status
+  FROM complaint_ai_assessments
+  WHERE complaint_id = ?
+  ORDER BY created_at DESC, id DESC
+  LIMIT 1
+`);
+
+const insertRefreshedAssessment = db.prepare(`
+  INSERT INTO complaint_ai_assessments (complaint_id, status)
+  VALUES (?, 'PENDING')
+`);
+
+const findAssessmentById = db.prepare(`
+  SELECT id, status, created_at, updated_at
+  FROM complaint_ai_assessments
+  WHERE id = ?
+`);
+
+const refreshAssessmentTransaction = db.transaction((userId, complaintId) => {
+  const complaint = findOwnedComplaintForRefresh.get(complaintId, userId);
+
+  if (!complaint) return null;
+
+  const latest = findLatestAssessmentForRefresh.get(complaintId);
+
+  if (latest && ['PENDING', 'PROCESSING'].includes(latest.status)) {
+    const error = new Error('An AI assessment is already pending or processing.');
+    error.status = 409;
+    error.code = 'ASSESSMENT_ALREADY_IN_PROGRESS';
+    throw error;
+  }
+
+  const result = insertRefreshedAssessment.run(complaintId);
+
+  const assessment = findAssessmentById.get(Number(result.lastInsertRowid));
+
+  return {
+    id: assessment.id,
+    status: assessment.status,
+    createdAt: assessment.created_at,
+    updatedAt: assessment.updated_at
+  };
+});
+
+export function refreshOwnedAssessment(userId, complaintId) {
+  return refreshAssessmentTransaction.immediate(
+    userId,
+    Number(complaintId)
+  );
+}

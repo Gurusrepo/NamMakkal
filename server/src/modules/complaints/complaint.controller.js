@@ -46,6 +46,27 @@ export function getAiAssessment(req, res, next) {
   } catch (error) { next(error); }
 }
 
+
+export function refreshAiAssessment(req, res, next) {
+  try {
+    const assessment = intelligenceService.refreshOwnedAssessment(
+      req.user.id,
+      req.params.id
+    );
+
+    if (!assessment) {
+      return res.status(404).json({
+        error: 'Complaint not found'
+      });
+    }
+
+    return res.status(202).json({ assessment });
+  } catch (error) {
+    next(error);
+  }
+}
+
+
 export function createResolutionController(storageAdapter = objectStorage) {
   const resolutionService = createComplaintResolutionService(storageAdapter);
   return {
