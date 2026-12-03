@@ -139,7 +139,7 @@ export default function ForgotPassword() {
                 </button>
               </div>
             )}
-            <p className="mt-5 text-xs leading-5 text-[#7a847b]">{t('auth.privacyNote')}</p>
+            
             <Link to="/login" className="mt-6 inline-block text-sm font-semibold text-[#1d4933] underline underline-offset-2">{t('auth.backToLogin')}</Link>
           </>
         )}

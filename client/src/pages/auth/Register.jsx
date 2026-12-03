@@ -275,54 +275,66 @@ export default function Register() {
 
   return (
     <main className="min-h-screen bg-[#f7f6ef] lg:grid lg:grid-cols-[0.92fr_1.08fr]">
-      <aside className="relative hidden min-h-screen overflow-hidden bg-[#173d2d] px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-20">
-        <div className="absolute -right-28 top-1/4 h-96 w-96 rounded-full border border-white/10" />
-        <div className="absolute -right-12 top-[30%] h-64 w-64 rounded-full border border-[#d4ae58]/25" />
-
-        <img
-          className="hidden h-auto w-56 sm:block"
-          src={nammakkalLogo}
-          alt="NAMMAKKAL"
-        />
-
-        <div className="relative z-10 max-w-lg pb-12">
-          <p className="mb-5 font-['Inter'] text-xs font-bold uppercase tracking-[0.24em] text-[#e2c77f] transition-transform duration-300 ease-in-out hover:scale-105">
+      <aside className="relative hidden min-h-screen overflow-hidden bg-[#173d2d] px-12 py-10 text-white lg:flex lg:flex-col xl:px-20">
+      
+        {/* Decorative circles */}
+        <div className="pointer-events-none absolute -right-28 top-1/4 h-96 w-96 rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -right-12 top-[30%] h-64 w-64 rounded-full border border-[#d4ae58]/25" />
+      
+        {/* Logo */}
+        <div className="relative z-10">
+          <Link
+            to="/login"
+            className="inline-block rounded-lg transition-transform duration-300 ease-in-out hover:scale-110 focus-visible:ring-2 focus-visible:ring-[#e2c77f]"
+          >
+            <img
+              src={nammakkalLogo}
+              alt="NamMakkal"
+              className="h-auto w-72 rounded-md transition-shadow duration-300 hover:shadow-xl"
+            />
+          </Link>
+        </div>
+      
+        {/* Main content */}
+        <div className="relative z-10 my-auto max-w-xl py-16">
+      
+          <p className="mb-6 inline-block font-['Inter'] text-sm font-bold uppercase tracking-[0.24em] text-[#e2c77f] transition-transform duration-300 ease-in-out hover:scale-105">
             Together, We Build Better Tomorrow
           </p>
-
-          <h1 className="font-['Manrope'] text-5xl font-extrabold leading-[1.12] tracking-tight xl:text-6xl ">
+      
+          <h1 className="font-['Manrope'] text-6xl font-extrabold leading-[1.12] transition-transform duration-300 ease-in-out hover:translate-x-1 xl:text-7xl">
             Our town.<br />
             Our voice.<br />
             <span className="text-[#e2c77f]">Our future.</span>
           </h1>
-
-          <p className="mt-7 max-w-md font-['Inter'] text-base leading-8 text-white/80 transition-transform duration-300 ease-in-out hover:scale-105">
+      
+          <p className="mt-8 max-w-lg font-['Inter'] text-lg leading-9 text-white/80 transition-transform duration-300 ease-in-out hover:scale-[1.02]">
             Your voice matters. Share ideas, raise concerns, and work together to create a better, stronger future for everyone.
           </p>
+      
         </div>
-
-        <p className="relative z-10 text-xs text-white/55">
-          By continuing, you agree to our{' '}
-          <a
-            href="/terms-and-conditions"
-            className="text-[#e2c77f] transition-colors hover:text-white hover:underline"
-          >
-            Terms &amp; Conditions
-          </a>
-        </p>
+      
+        {/* Footer */}
+        <div className="relative z-10 mt-auto pt-8">
+          <p className="text-sm text-white/55">
+            By continuing, you agree to our{" "}
+            <a
+              href="/terms-and-conditions"
+              className="inline-block text-[#e2c77f]  hover:underline"
+            >
+              Terms &amp; Conditions
+            </a>
+          </p>
+        </div>
+      
       </aside>
 
       <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10 lg:px-14 xl:px-24">
         <div className="w-full max-w-md">
-          <img
-            className="mb-9 h-auto w-52 rounded-xl bg-white p-2 shadow-sm lg:hidden"
-            src={nammakkalLogo}
-            alt="NAMMAKKAL"
-          />
 
           <div className="mb-7">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#9a7832]">
-              To Join Community
+              To Join Community Fill
             </p>
           </div>
 

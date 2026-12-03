@@ -22,13 +22,13 @@ export default function TermsAndConditions() {
   return (
     <main className="min-h-screen bg-[#f7f6ef] px-4 py-8 sm:px-6 sm:py-12">
       <article className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-[#e5e2d5] bg-white shadow-sm">
-        <header className="border-b border-[#edf0e9] bg-[#173d2b] px-6 py-8 text-white sm:px-10">
-          <Link to="/login" className="inline-block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f]">
+        <header className="flex flex-col items-center border-b border-[#edf0e9] bg-[#173d2b] px-6 py-8 text-center text-white sm:px-10">
+          <Link to="/login" className="inline-block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f] transition-transform duration-300 ease-in-out hover:scale-130">
             <img src={nammakkalLogo} alt="NamMakkal" className="h-12 w-auto rounded-md bg-white p-1" />
           </Link>
           <p className="mt-7 text-xs font-semibold uppercase tracking-[0.18em] text-[#e2c77f]">Legal information</p>
           <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Terms &amp; Conditions</h1>
-          <p className="mt-3 text-sm text-white/75">Effective 27 November 2026</p>
+          <p className="mt-3 text-sm text-white/75">Est. 2026</p>
         </header>
         <div className="px-6 py-8 sm:px-10 sm:py-10">
           <p className="text-sm leading-7 text-[#526258]">
@@ -36,14 +36,33 @@ export default function TermsAndConditions() {
           </p>
           <div className="mt-8 space-y-8">
             {sections.map(([title, text], index) => (
-              <section key={title} aria-labelledby={`terms-section-${index}`}>
-                <h2 id={`terms-section-${index}`} className="text-lg font-semibold text-[#20382a]">{index + 1}. {title}</h2>
+              <section
+                key={title}
+                aria-labelledby={`terms-section-${index}`}
+                className="group"
+              >
+                <h2
+                  id={`terms-section-${index}`}
+                  className="inline-block text-lg font-semibold text-[#20382a] transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:text-[#1d4933]"
+                >
+                  {index + 1}. {title}
+                </h2>
+
                 {title === 'Contact and support' ? (
                   <p className="mt-2 text-sm leading-7 text-[#526258]">
                     For questions, concerns, account issues, or reports of inappropriate content, contact{' '}
-                    <a href="mailto:mrguruprasad05@gmail.com" className="font-semibold text-[#1d4933] underline underline-offset-4">mrguruprasad05@gmail.com</a>.
+                    <a
+                      href="mailto:mrguruprasad05@gmail.com"
+                      className="font-semibold text-[#1d4933] underline underline-offset-4 transition-colors duration-300 hover:text-[#b08b3c]"
+                    >
+                      mrguruprasad05@gmail.com
+                    </a>.
                   </p>
-                ) : <p className="mt-2 text-sm leading-7 text-[#526258]">{text}</p>}
+                ) : (
+                  <p className="mt-2 text-sm leading-7 text-[#526258]">
+                    {text}
+                  </p>
+                )}
               </section>
             ))}
           </div>
