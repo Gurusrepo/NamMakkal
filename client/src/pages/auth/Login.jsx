@@ -192,7 +192,7 @@ export default function Login() {
     </h1>
 
     <p className="mt-8 max-w-lg font-['Inter'] text-lg leading-9 text-white/80 transition-transform duration-300 ease-in-out hover:scale-[1.02]">
-      Your voice matters. Share ideas, raise concerns, and work together to create a better, stronger future for everyone.
+      Share ideas, raise concerns, and work together to create a better, stronger future for everyone.
     </p>
 
   </div>
@@ -213,10 +213,9 @@ export default function Login() {
 </aside>
 
 
-      <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10 lg:px-14 xl:px-24">
-        
-<div className="w-full max-w-md">
+<section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8 lg:px-12 xl:px-16">
 
+  <div className="w-full max-w-xl rounded-3xl border border-[#e9e6dc] bg-white p-7 shadow-[0_12px_45px_rgba(23,61,45,0.07)] sm:p-10 lg:p-12">
   {/* Mobile logo */}
   <img
     className="mb-10 h-auto w-66 rounded-xl bg-white p-2 shadow-sm transition-transform duration-300 ease-in-out hover:scale-105 lg:hidden"
@@ -224,7 +223,7 @@ export default function Login() {
     alt="NAMMAKKAL"
   />
 
-  <div className="mb-8">
+  <div className="mb-10">
 
     {/* Welcome text */}
     <p className="mb-4 inline-block text-lg font-semibold uppercase tracking-[0.2em] text-[#9a7832] transition-transform duration-300 ease-in-out hover:scale-105">
@@ -251,7 +250,7 @@ export default function Login() {
           {logoutRetryMessage && <p role="status" className="mb-5 rounded-xl border border-[#d4e2d3] bg-[#f2f8f1] px-4 py-3 text-sm text-[#385743]">{logoutRetryMessage}</p>}
           {errorMessage && <p role="alert" className="mb-5 rounded-xl border border-[#e9c9c2] bg-[#fff5f2] px-4 py-3 text-sm text-[#8b3c2d]">{errorMessage}</p>}
 
-            <form className="space-y-5" onSubmit={handleSubmit} aria-busy={isSubmitting}>
+            <form className="space-y-7" onSubmit={handleSubmit} aria-busy={isSubmitting}>
             <div>
               <label htmlFor="login-email" className="mb-2 block text-sm font-medium text-[#34483a]">Email address</label>
               <input id="login-email" name="email" type="email" autoComplete="username" maxLength={254} required value={email} onChange={(event) => {
@@ -259,7 +258,7 @@ export default function Login() {
                 setVerificationRequired(false);
                 setVerificationCode('');
                 setVerificationMessage('');
-              }} className="w-full rounded-xl border border-[#d9ded5] bg-white px-4 py-3.5 text-sm text-[#24362a] outline-none placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10" placeholder="Enter your email address" />
+              }} className="w-full rounded-xl border border-[#d9ded5] bg-white px-5 py-4 text-base text-[#24362a] outline-none placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10" placeholder="Enter your email address" />
             </div>
             <div>
               <label htmlFor="login-password" className="mb-2 block text-sm font-medium text-[#34483a]">Password</label>
@@ -336,7 +335,7 @@ export default function Login() {
 
             <form onSubmit={handleVerifyOtp} className="space-y-3" aria-busy={isSubmitting}>
               <label htmlFor="login-otp-code" className="block text-sm font-medium text-[#34483a]">Verification code</label>
-              <input id="login-otp-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 6))} className="w-full rounded-xl border border-[#d9ded5] bg-white px-4 py-3 text-sm text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10" />
+              <input id="login-otp-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 6))} className="w-full rounded-xl border border-[#d9ded5] bg-white px-4 py-3 text-sm lg:px-5 lg:py-4 lg:text-base text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10" />
               <button type="submit" disabled={isSubmitting || verificationCode.length !== 6} className="flex min-h-11 w-full items-center justify-center rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white disabled:opacity-60">{isSubmitting ? 'Verifying...' : verificationPurpose === 'REGISTRATION' ? 'Verify email and continue' : 'Verify code and sign in'}</button>
             </form>
             <button type="button" disabled={isSubmitting || resendSeconds > 0} onClick={async () => {

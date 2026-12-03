@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getAiAssessment, getComplaint, getComplaintTimeline, getResolution, submitResolutionVerification } from '../../api/complaints.js';
+import {
+  getAiAssessment,
+  refreshAiAssessment,
+  getComplaint,
+  getComplaintTimeline,
+  getResolution,
+  submitResolutionVerification
+} from '../../api/complaints.js';
 import { getApiErrorMessage } from '../../api/errors.js';
 import { EmptyState, ErrorState, LoadingState, Skeleton } from '../../components/AsyncState.jsx';
 import StatusBadge from '../../components/citizen/StatusBadge.jsx';
@@ -22,7 +29,21 @@ function AssessmentPanel({ assessment, isLoading, error, onRefresh }) {
     <section aria-labelledby="assessment-heading" className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Automated review</p><h2 id="assessment-heading" className="mt-1 text-xl font-semibold text-[#20382a]">AI assessment</h2></div>
-        <button type="button" onClick={onRefresh} disabled={isLoading} className="min-h-10 rounded-lg border border-[#cfd8ce] px-3 text-sm font-semibold text-[#1d4933] hover:bg-[#f7faf5] focus:outline-none focus:ring-2 focus:ring-[#477454]/30 disabled:opacity-60">{isLoading ? 'Checking...' : 'Refresh assessment'}</button>
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={
+            isLoading ||
+            ['PENDING', 'PROCESSING'].includes(assessment?.status)
+          }
+          className="min-h-10 rounded-lg border border-[#cfd8ce] px-3 text-sm font-semibold text-[#1d4933] hover:bg-[#f7faf5] focus:outline-none focus:ring-2 focus:ring-[#477454]/30 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isLoading
+            ? 'Refreshing...'
+            : ['PENDING', 'PROCESSING'].includes(assessment?.status)
+              ? 'Assessment in progress'
+              : 'Refresh assessment'}
+        </button>
       </div>
       {isLoading && !assessment ? <LoadingState>Loading AI assessment...</LoadingState> : error && !assessment ? <ErrorState onRetry={onRefresh}>We could not load the AI assessment. {error}</ErrorState> : !assessment ? <EmptyState>Assessment information is not available.</EmptyState> : (
         <div className="space-y-4">
@@ -137,6 +158,30 @@ export default function ComplaintDetails() {
   const [assessmentError, setAssessmentError] = useState('');
   const [assessmentRetry, setAssessmentRetry] = useState(0);
   const assessmentRequestSequence = useRef(0);
+
+  async function handleAssessmentRefresh() {
+      if (assessmentLoading) return;
+
+        setAssessmentLoading(true);
+        setAssessmentError('');
+
+        try {
+          const result = await refreshAiAssessment(id);
+
+          setAssessment(result.assessment);
+          setAssessmentRetry((value) => value + 1);
+        } catch (requestError) {
+          setAssessmentError(
+            getApiErrorMessage(
+              requestError,
+              'Unable to refresh AI assessment. Please try again.'
+            )
+          );
+        } finally {
+          setAssessmentLoading(false);
+        }
+      }
+
   const [resolution, setResolution] = useState(null);
   const [resolutionLoading, setResolutionLoading] = useState(false);
   const [resolutionError, setResolutionError] = useState('');
@@ -384,7 +429,7 @@ export default function ComplaintDetails() {
       </section>
 
       <IssueTimeline items={timeline} isLoading={timelineLoading} error={timelineError} onRetry={() => setTimelineRetry((value) => value + 1)} />
-      <AssessmentPanel assessment={assessment} isLoading={assessmentLoading} error={assessmentError} onRefresh={() => setAssessmentRetry((value) => value + 1)} />
+      <AssessmentPanel assessment={assessment} isLoading={assessmentLoading} error={assessmentError} onRefresh={handleAssessmentRefresh} />
       <ResolutionPanel complaintId={id} issueStatus={complaint.issueStatus} resolution={resolution} isLoading={resolutionLoading} error={resolutionError} onRefresh={() => setResolutionRetry((value) => value + 1)} onVerified={updateVerification} />
     </div>
   );

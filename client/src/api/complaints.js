@@ -7,6 +7,11 @@ export function getComplaintSummary() { return body(apiClient.get('/complaints/s
 export function getComplaint(id) { return body(apiClient.get(`/complaints/${id}`)); }
 export function getComplaintTimeline(id) { return body(apiClient.get(`/complaints/${id}/timeline`)); }
 export function getAiAssessment(id) { return body(apiClient.get(`/complaints/${id}/ai-assessment`)); }
+
+export function refreshAiAssessment(id) {
+  return body(apiClient.post(`/complaints/${id}/ai-assessment/refresh`));
+}
+
 export function getResolution(id) { return body(apiClient.get(`/complaints/${id}/resolution`)); }
 export function submitResolutionVerification(id, payload) {
   return body(apiClient.post(`/complaints/${id}/resolution-verification`, payload));

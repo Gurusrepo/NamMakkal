@@ -309,7 +309,7 @@ export default function Register() {
           </h1>
       
           <p className="mt-8 max-w-lg font-['Inter'] text-lg leading-9 text-white/80 transition-transform duration-300 ease-in-out hover:scale-[1.02]">
-            Your voice matters. Share ideas, raise concerns, and work together to create a better, stronger future for everyone.
+            Share ideas, raise concerns, and work together to create a better, stronger future for everyone.
           </p>
       
         </div>
@@ -329,10 +329,11 @@ export default function Register() {
       
       </aside>
 
-      <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10 lg:px-14 xl:px-24">
-        <div className="w-full max-w-md">
+      <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-16">
 
-          <div className="mb-7">
+          <div className="w-full max-w-md lg:max-w-2xl lg:rounded-3xl lg:border lg:border-[#e9e6dc] lg:bg-white lg:p-12 lg:shadow-[0_12px_45px_rgba(23,61,45,0.07)]">
+
+          <div className="mb-10">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#9a7832]">
               To Join Community Fill
             </p>
@@ -416,7 +417,7 @@ export default function Register() {
                         event.target.value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').slice(0, 10)
                       )
                     }
-                    className="min-w-0 flex-1 rounded-r-xl bg-transparent px-4 py-3 text-sm text-[#24362a] outline-none placeholder:text-[#9aa39b]"
+                    className="min-w-0 flex-1 rounded-r-xl bg-transparent px-5 py-4 text-base text-[#24362a] outline-none placeholder:text-[#9aa39b] "
                     placeholder="9876543210"
                   />
                 </div>
@@ -435,7 +436,7 @@ export default function Register() {
                   required
                   value={dateOfBirth}
                   onChange={(event) => setDateOfBirth(event.target.value)}
-                  className="w-full rounded-xl border border-[#d9ded5] bg-white px-4 py-3 text-sm text-[#24362a] outline-none transition focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+                  className="w-full min-h-12 rounded-xl border border-[#d9ded5] bg-white px-5 py-4 text-base text-[#24362a] outline-none transition focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
                 />
               </div>
 
