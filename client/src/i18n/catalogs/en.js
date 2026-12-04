@@ -183,7 +183,7 @@ const en = {
     signingOut: 'Signing out...'
   },
   profile: {
-    eyebrow: 'Your account', title: 'My profile', intro: 'Manage the information associated with your citizen account.', editProfile: 'Edit profile', editProfileIntro: 'Update the name and email address on your citizen account.', summaryLabel: 'Citizen account summary', dateUnavailable: 'Date unavailable',
+    eyebrow: 'Your account', title: 'My profile', intro: 'Manage your Credentials.', editProfile: 'Edit profile', editProfileIntro: 'Update the name and email address on your citizen account.', summaryLabel: 'Citizen account summary', dateUnavailable: 'Date unavailable',
     nameRequired: 'Enter your full name.', nameTooLong: 'Your name must be 100 characters or fewer.', emailInvalid: 'Enter a valid email address.',
     photo: 'Profile photo', photoHelp: 'Use a JPEG, PNG, or WebP image up to 5 MB.',
     changePhoto: 'Change profile photo', remove: 'Remove photo', savePhoto: 'Save photo', cancel: 'Cancel',
@@ -229,10 +229,8 @@ const en = {
     emailNotifications: 'Email notifications', smsNotifications: 'SMS notifications', helpCenter: 'Open Help & Support', citizenTypeNotVerified: 'Citizen type not verified'
   },
   help: {
-    eyebrow: 'Citizen resources',
     title: 'Help & Support',
     introduction: 'Learn how to submit a useful report, follow its progress, and respond when work is marked complete.',
-    startEyebrow: 'Getting started',
     reportTitle: 'How to report an issue',
     step1Title: '1. Describe the issue',
     step1Text: 'Choose a clear title and describe what happened, where it is, and how it affects the community. Titles must be 3-160 characters; descriptions must be 10-5,000 characters.',

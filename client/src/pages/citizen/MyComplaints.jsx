@@ -55,9 +55,8 @@ export default function MyComplaints() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xl font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Track your reports</p>
+          <p className="text-xl font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Your Complaints</p>
 
-          <p className="mt-2 text-sm text-[#68736a]">Your Contributions are very much important to the Society</p>
         </div>
       </div>
 
@@ -71,7 +70,7 @@ export default function MyComplaints() {
         <EmptyState>You have not submitted any complaints yet. Start with a clear description and a photo of the issue.</EmptyState>
       ) : (
         <>
-          <p className="text-sm text-[#68736a]">Showing {complaints.length} {complaints.length === 1 ? 'complaint' : 'complaints'}.</p>
+          <p className="text-sm text-[#68736a]">TOtal {complaints.length === 1 ? 'complaint' : 'complaints'} : {complaints.length} </p>
           {error && <ErrorState onRetry={retryPage}>We could not load the next page. {error.message}</ErrorState>}
           <div className="grid gap-4 lg:grid-cols-2">{complaints.map((complaint) => <ComplaintCard key={complaint.id} complaint={complaint} />)}</div>
           {hasMore && <div className="flex justify-center pt-2"><button type="button" disabled={isLoadingMore} onClick={loadMore} className="min-h-11 rounded-xl border border-[#cfd8ce] bg-white px-5 text-sm font-semibold text-[#1d4933] transition hover:bg-[#edf2eb] focus:outline-none focus:ring-4 focus:ring-[#477454]/20 disabled:cursor-wait disabled:opacity-60">{isLoadingMore ? 'Loading more...' : 'Load more complaints'}</button></div>}

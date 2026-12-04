@@ -285,7 +285,7 @@ export default function Profile() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header>
-        <p className="text-2xl font-semibold uppercase tracking-[0.16em] text-[#9a7832]">{t('profile.eyebrow')}</p>
+        <p className="text-2xl font-semibold uppercase tracking-normal text-[#9a7832]">{t('profile.eyebrow')}</p>
         <p className="mt-2 text-sm leading-6 text-[#68736a]">{t('profile.intro')}</p>
       </header>
       <section aria-label={t('profile.summaryLabel')} className="overflow-hidden rounded-2xl border border-[#e5e2d5] bg-white shadow-sm">

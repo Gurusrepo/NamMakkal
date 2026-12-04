@@ -44,10 +44,10 @@ const suggestionCategories = [
 ];
 
 const supportInputClass =
-  'mt-2 min-h-11 w-full rounded-xl border border-[#d9ded5] bg-white px-3 py-2 text-sm text-[#24362a] focus:border-[#477454] focus:outline-none focus:ring-4 focus:ring-[#477454]/10';
+  'mt-2 min-h-11 w-full rounded-xl border border-[#d9ded5] bg-white px-3 py-2 text-sm text-[#24362a] transition placeholder:text-[#9aa39a] focus:border-[#477454] focus:outline-none focus:ring-4 focus:ring-[#477454]/10 disabled:cursor-not-allowed disabled:bg-[#f7f8f5]';
 
 const supportButtonClass =
-  'min-h-11 rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white hover:bg-[#163b29] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f] disabled:opacity-60';
+  'inline-flex min-h-11 items-center justify-center rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white transition hover:bg-[#163b29] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
 
 const initialBug = {
   title: '',
@@ -67,6 +67,8 @@ export default function HelpSupport() {
   const [bug, setBug] = useState(initialBug);
   const [suggestion, setSuggestion] = useState(initialSuggestion);
   const [screenshot, setScreenshot] = useState(null);
+  const [screenshotInputKey, setScreenshotInputKey] = useState(0);
+
   const [submission, setSubmission] = useState({
     busy: '',
     error: '',
@@ -75,6 +77,8 @@ export default function HelpSupport() {
 
   async function handleSupportSubmit(event, kind) {
     event.preventDefault();
+
+    if (submission.busy) return;
 
     setSubmission({
       busy: kind,
@@ -103,6 +107,7 @@ export default function HelpSupport() {
       if (kind === 'bug') {
         setBug({ ...initialBug });
         setScreenshot(null);
+        setScreenshotInputKey((value) => value + 1);
       } else {
         setSuggestion({ ...initialSuggestion });
       }
@@ -127,28 +132,27 @@ export default function HelpSupport() {
       event.target.value = '';
       setScreenshot(null);
 
-      setSubmission({
-        busy: '',
+      setSubmission((current) => ({
+        ...current,
         error: t('help.screenshotError'),
         success: ''
-      });
+      }));
 
       return;
     }
 
     setScreenshot(file);
+
     setSubmission((current) => ({
       ...current,
-      error: ''
+      error: '',
+      success: ''
     }));
   }
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">
-          {t('help.eyebrow')}
-        </p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#20382a]">
           {t('help.title')}
         </h1>
@@ -159,13 +163,13 @@ export default function HelpSupport() {
         className="overflow-hidden rounded-2xl border border-[#e5e2d5] bg-white shadow-sm"
       >
         <div className="border-b border-[#e5e2d5] bg-[#f7f8f5] p-5 sm:p-7">
-          <p className="text-xs font-semibold tracking-[0.16em] text-[#9a7832]">
-            ABOUT NamMakkaL
+          <p className="text-xl font-semibold tracking-normal text-[#9a7832]">
+            ABOUT NamMakkal
           </p>
 
           <h2
             id="about-heading"
-            className="mt-1 text-xl font-semibold text-[#20382a]"
+            className="mt-1 text-xs font-semibold text-[#20382a]"
           >
             Public services, made easier.
           </h2>
@@ -198,12 +202,9 @@ export default function HelpSupport() {
         className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-7"
       >
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">
-            {t('help.startEyebrow')}
-          </p>
           <h2
             id="report-help-heading"
-            className="mt-1 text-xl font-semibold text-[#20382a]"
+            className="mt-1 text-xl font-semibold text-[#9a7832]"
           >
             {t('help.reportTitle')}
           </h2>
@@ -227,7 +228,7 @@ export default function HelpSupport() {
 
         <Link
           to="/citizen/complaints/new"
-          className="inline-flex min-h-11 items-center rounded-xl bg-[#1d4933] px-4 text-sm font-semibold text-white hover:bg-[#173d2b] focus:outline-none focus:ring-4 focus:ring-[#477454]/25"
+          className="inline-flex min-h-11 items-center rounded-xl bg-[#1d4933] px-4 text-sm font-semibold text-white transition hover:bg-[#173d2b] focus:outline-none focus:ring-4 focus:ring-[#477454]/25"
         >
           {t('help.reportAction')}
         </Link>
@@ -238,12 +239,9 @@ export default function HelpSupport() {
         className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-7"
       >
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">
-            {t('help.trackingEyebrow')}
-          </p>
           <h2
             id="tracking-help-heading"
-            className="mt-1 text-xl font-semibold text-[#20382a]"
+            className="mt-1 text-xl font-semibold text-[#9a7832]"
           >
             {t('help.trackingTitle')}
           </h2>
@@ -311,12 +309,9 @@ export default function HelpSupport() {
         aria-labelledby="verification-help-heading"
         className="rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-7"
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">
-          {t('help.verificationEyebrow')}
-        </p>
         <h2
           id="verification-help-heading"
-          className="mt-1 text-xl font-semibold text-[#20382a]"
+          className="mt-1 text-xl font-semibold text-[#9a7832]"
         >
           {t('help.verificationTitle')}
         </h2>
@@ -327,12 +322,9 @@ export default function HelpSupport() {
 
       <section aria-labelledby="faq-heading" className="space-y-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">
-            {t('help.faqEyebrow')}
-          </p>
           <h2
             id="faq-heading"
-            className="mt-1 text-xl font-semibold text-[#20382a]"
+            className="mt-1 text-xl font-semibold text-[#9a7832]"
           >
             {t('help.faqTitle')}
           </h2>
@@ -355,49 +347,152 @@ export default function HelpSupport() {
         </div>
       </section>
 
+      {/* Application feedback */}
       <section
-        className="grid gap-5 lg:grid-cols-2"
-        aria-label={t('help.feedbackTitle')}
+        aria-labelledby="feedback-heading"
+        className="space-y-5"
       >
-        <FeedbackForm
-          kind="bug"
-          title={t('help.problemTitle')}
-          values={bug}
-          setValues={setBug}
-          categories={bugCategories}
-          onSubmit={handleSupportSubmit}
-          screenshot={true}
-          onScreenshotChange={handleScreenshotChange}
-          busy={submission.busy}
-          t={t}
-        />
+        <div className="overflow-hidden rounded-2xl border border-[#dfe7dc] bg-[#f4f7f1]">
+          <div className="flex items-start gap-4 p-5 sm:p-7">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e3ecdf] text-[#1d4933]">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-6 w-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" />
+                <path d="M8 12h8M8 8h5" />
+              </svg>
+            </div>
 
-        <FeedbackForm
-          kind="suggestion"
-          title={t('help.suggestionTitle')}
-          values={suggestion}
-          setValues={setSuggestion}
-          categories={suggestionCategories}
-          onSubmit={handleSupportSubmit}
-          busy={submission.busy}
-          t={t}
-        />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#9a7832]">
+                HELP US IMPROVE
+              </p>
+
+              <h2
+                id="feedback-heading"
+                className="mt-1 text-xl font-semibold text-[#20382a]"
+              >
+                {t('help.feedbackTitle')}
+              </h2>
+
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#68736a]">
+                Your feedback helps us improve the NamMakkal application.
+                Report technical problems, share your experience, or suggest
+                features that could make public services easier to access.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-3 border-t border-[#dfe7dc] bg-white/70 p-4 sm:grid-cols-2 sm:p-5">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#fcece6] text-[#a34d35]">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="M12 9v4m0 4h.01M10.3 3.9 2.1 18a2 2 0 0 0 1.7 3h16.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+                </svg>
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-[#20382a]">
+                  Report a problem
+                </h3>
+                <p className="mt-1 text-xs leading-5 text-[#68736a]">
+                  Tell us about errors, login issues, or problems using the app.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#e7f0e4] text-[#1d4933]">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" />
+                  <path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z" />
+                </svg>
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-[#20382a]">
+                  Suggest an improvement
+                </h3>
+                <p className="mt-1 text-xs leading-5 text-[#68736a]">
+                  Share ideas for new features, accessibility, and a better experience.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {submission.error && (
+          <p
+            role="alert"
+            className="rounded-xl border border-[#efd5ce] bg-[#fff5f2] px-4 py-3 text-sm text-[#8b3c2d]"
+          >
+            {submission.error}
+          </p>
+        )}
+
+        {submission.success && (
+          <p
+            role="status"
+            className="rounded-xl border border-[#d4e2d3] bg-[#f2f8f1] px-4 py-3 text-sm text-[#385743]"
+          >
+            {submission.success}
+          </p>
+        )}
+
+        <div className="grid gap-5 lg:grid-cols-2">
+          <FeedbackForm
+            kind="bug"
+            title={t('help.problemTitle')}
+            description="Found something that isn't working as expected? Let us know."
+            values={bug}
+            setValues={setBug}
+            categories={bugCategories}
+            onSubmit={handleSupportSubmit}
+            screenshot
+            screenshotInputKey={screenshotInputKey}
+            screenshotSelected={Boolean(screenshot)}
+            onScreenshotChange={handleScreenshotChange}
+            busy={submission.busy}
+            t={t}
+          />
+
+          <FeedbackForm
+            kind="suggestion"
+            title={t('help.suggestionTitle')}
+            description="Have an idea that could make NamMakkal better? We'd love to hear it."
+            values={suggestion}
+            setValues={setSuggestion}
+            categories={suggestionCategories}
+            onSubmit={handleSupportSubmit}
+            busy={submission.busy}
+            t={t}
+          />
+        </div>
       </section>
-
-      {submission.error && (
-        <p role="alert" className="text-sm text-[#8b3c2d]">
-          {submission.error}
-        </p>
-      )}
-
-      {submission.success && (
-        <p
-          role="status"
-          className="rounded-xl border border-[#d4e2d3] bg-[#f2f8f1] px-4 py-3 text-sm text-[#385743]"
-        >
-          {submission.success}
-        </p>
-      )}
     </div>
   );
 }
@@ -416,23 +511,47 @@ function InfoCard({ title, description }) {
 function FeedbackForm({
   kind,
   title,
+  description,
   values,
   setValues,
   categories,
   onSubmit,
   screenshot = false,
+  screenshotInputKey,
+  screenshotSelected,
   onScreenshotChange,
   busy,
   t
 }) {
   const isBugReport = kind === 'bug';
+  const isSubmitting = busy === kind;
+  const isAnySubmitting = Boolean(busy);
 
   return (
     <form
       onSubmit={(event) => onSubmit(event, kind)}
-      className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-7"
+      aria-busy={isSubmitting}
+      className="flex flex-col gap-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-7"
     >
-      <h2 className="text-xl font-semibold text-[#20382a]">{title}</h2>
+      <div className="border-b border-[#edf0e9] pb-4">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-lg font-semibold text-[#20382a]">
+            {title}
+          </h3>
+
+          <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+            isBugReport
+              ? 'bg-[#fcece6] text-[#934b36]'
+              : 'bg-[#e8f0e5] text-[#315b3c]'
+          }`}>
+            {isBugReport ? 'Problem report' : 'Suggestion'}
+          </span>
+        </div>
+
+        <p className="mt-2 text-sm leading-6 text-[#68736a]">
+          {description}
+        </p>
+      </div>
 
       <label className="block text-sm font-semibold text-[#34483a]">
         {t('help.issueTitle')}
@@ -442,7 +561,10 @@ function FeedbackForm({
           maxLength={160}
           value={values.title}
           onChange={(event) =>
-            setValues({ ...values, title: event.target.value })
+            setValues((current) => ({
+              ...current,
+              title: event.target.value
+            }))
           }
           className={supportInputClass}
         />
@@ -451,9 +573,13 @@ function FeedbackForm({
       <label className="block text-sm font-semibold text-[#34483a]">
         {t('help.category')}
         <select
+          required
           value={values.category}
           onChange={(event) =>
-            setValues({ ...values, category: event.target.value })
+            setValues((current) => ({
+              ...current,
+              category: event.target.value
+            }))
           }
           className={supportInputClass}
         >
@@ -478,7 +604,10 @@ function FeedbackForm({
           rows={4}
           value={values.description}
           onChange={(event) =>
-            setValues({ ...values, description: event.target.value })
+            setValues((current) => ({
+              ...current,
+              description: event.target.value
+            }))
           }
           className={supportInputClass}
         />
@@ -487,22 +616,37 @@ function FeedbackForm({
       {screenshot && (
         <label className="block text-sm font-semibold text-[#34483a]">
           {t('help.screenshot')}
+
           <input
+            key={screenshotInputKey}
             type="file"
             accept="image/jpeg,image/png,image/webp"
             onChange={onScreenshotChange}
-            className="mt-2 block w-full cursor-pointer rounded-lg border border-[#d8d5c8] bg-[#fafaf7] text-sm text-[#34483a] file:mr-4 file:cursor-pointer file:rounded-l-lg file:border-0 file:border-r file:border-[#d8d5c8] file:bg-[#e9e6d9] file:px-4 file:py-3 file:font-semibold file:text-[#20382a] hover:file:bg-[#dedacb] focus:outline-none focus:ring-2 focus:ring-[#9a7832]"
+            className="mt-2 block min-h-11 w-full cursor-pointer rounded-lg border border-[#d8d5c8] bg-[#fafaf7] text-sm text-[#34483a] file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-l-lg file:border-0 file:border-r file:border-[#d8d5c8] file:bg-[#e9e6d9] file:px-4 file:py-2 file:font-semibold file:text-[#20382a] hover:file:bg-[#dedacb] focus:outline-none focus:ring-2 focus:ring-[#9a7832]"
           />
+
+          <span className="mt-2 block text-xs font-normal text-[#7b857b]">
+            JPG, PNG or WebP. Maximum file size: 3 MB.
+            {screenshotSelected && (
+              <span className="ml-1 font-semibold text-[#315b3c]">
+                Screenshot attached.
+              </span>
+            )}
+          </span>
         </label>
       )}
 
-      <button
-        type="submit"
-        disabled={busy === kind}
-        className={supportButtonClass}
-      >
-        {busy === kind ? t('help.submitting') : t('help.submit')}
-      </button>
+      <div className="mt-auto pt-2">
+        <button
+          type="submit"
+          disabled={isAnySubmitting}
+          className={supportButtonClass}
+        >
+          {isSubmitting
+            ? t('help.submitting')
+            : t('help.submit')}
+        </button>
+      </div>
     </form>
   );
 }

@@ -100,11 +100,11 @@ function ResolutionPanel({ complaintId, issueStatus, resolution, isLoading, erro
   return (
     <section aria-labelledby="resolution-heading" className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Work progress</p><h2 id="resolution-heading" className="mt-1 text-xl font-semibold text-[#20382a]">Resolution tracking</h2></div>
+        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Work progress</p></div>
         {issueStatus === 'RESOLVED' && <button type="button" onClick={onRefresh} disabled={isLoading} className="min-h-10 rounded-lg border border-[#cfd8ce] px-3 text-sm font-semibold text-[#1d4933] hover:bg-[#f7faf5] focus:outline-none focus:ring-2 focus:ring-[#477454]/30 disabled:opacity-60">{isLoading ? 'Loading...' : 'Refresh resolution'}</button>}
       </div>
       {issueStatus !== 'RESOLVED' ? (
-        <p className="text-sm leading-6 text-[#68736a]">Resolution evidence and citizen verification will be available when the civic issue is marked resolved. Current issue status: <span className="font-semibold">{issueStatus?.replaceAll('_', ' ') ?? 'Unavailable'}</span>.</p>
+        <p className="text-sm leading-6 text-[#68736a]">Current issue status: <span className="font-semibold">{issueStatus?.replaceAll('_', ' ') ?? 'Unavailable'}</span>.</p>
       ) : isLoading && !resolution ? (
         <LoadingState>Loading resolution evidence...</LoadingState>
       ) : error && !resolution ? (

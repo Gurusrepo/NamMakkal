@@ -295,12 +295,12 @@ export default function ReportComplaint() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <p className="mt-5 text-xl font-semibold uppercase tracking-[0.16em] text-[#9a7832]">
-          Make your neighbourhood better
+        <p className="mt-5 text-xl font-semibold tracking-[0.16em] text-[#9a7832]">
+          Summarize Your Complaint
         </p>
 
         <p className="mt-2 text-sm leading-6 text-[#68736a]">
-          Add clear details, where the issue is, and a photo. Your report will be linked to your account.
+          Action Will Be Taken On Your Report Shortly
         </p>
       </div>
 
