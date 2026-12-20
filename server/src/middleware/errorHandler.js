@@ -39,6 +39,13 @@ export function errorHandler(error, req, res, next) {
   }
   if (error?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON body' });
   if (error?.type === 'entity.too.large') return res.status(413).json({ error: 'Request body is too large' });
-  console.error('Request failed:', error?.name ?? 'Error', error?.code ?? '');
+  console.error('Request failed:', {
+  name: error?.name,
+  message: error?.message,
+  code: error?.code,
+  stack: error?.stack,
+  method: req.method,
+  path: req.originalUrl
+});
   res.status(500).json({ error: 'Internal server error' });
 }

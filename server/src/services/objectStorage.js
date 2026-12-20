@@ -56,13 +56,25 @@ async function uploadImage(file, prefix) {
 
 export async function createReadUrl(objectKey, mimeType) {
   if (!extensionsByMimeType[mimeType]) {
+    console.error('Unsupported stored media MIME type:', mimeType);
     throw new Error('Stored complaint media has an unsupported format');
   }
+
   const { data, error } = await supabase.storage
     .from(BUCKET_NAME)
     .createSignedUrl(objectKey, SIGNED_URL_TTL_SECONDS);
 
-  if (error || !data?.signedUrl) throw new Error('Cloud media URL generation failed');
+  if (error || !data?.signedUrl) {
+    console.error('Supabase signed URL generation failed:', {
+      message: error?.message,
+      statusCode: error?.statusCode,
+      name: error?.name,
+      hasSignedUrl: Boolean(data?.signedUrl)
+    });
+
+    throw new Error('Cloud media URL generation failed');
+  }
+
   return data.signedUrl;
 }
 
