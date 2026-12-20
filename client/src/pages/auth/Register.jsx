@@ -333,12 +333,6 @@ export default function Register() {
 
           <div className="w-full max-w-md lg:max-w-2xl lg:rounded-3xl lg:border lg:border-[#e9e6dc] lg:bg-white lg:p-12 lg:shadow-[0_12px_45px_rgba(23,61,45,0.07)]">
 
-          <div className="mb-10">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#9a7832]">
-              To Join Community Fill
-            </p>
-          </div>
-
           {sessionError && (
             <p
               role="status"
