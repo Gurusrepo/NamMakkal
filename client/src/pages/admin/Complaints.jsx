@@ -169,7 +169,7 @@ function ComplaintDetails({ issue, onClose, onRefresh }) {
                     {complaint.media.map((media) => (
                       <a key={media.id} href={media.url} target="_blank" rel="noreferrer" className="overflow-hidden rounded-lg border border-[#e5e2d5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]">
                         <img src={media.url} alt={`Photo for report ${complaint.complaintId}`} loading="lazy" className="h-36 w-full object-cover" />
-                        <span className="block px-2 py-1 text-xs text-[#68736a]">Open photo · {Math.ceil(media.byteSize / 1024)} KB</span>
+                        <span className="block px-2 py-1 text-xs text-[#68736a]">Original Complaint Photo · {Math.ceil(media.byteSize / 1024)} KB</span>
                       </a>
                     ))}
                   </div>
@@ -191,24 +191,59 @@ function ComplaintDetails({ issue, onClose, onRefresh }) {
             ))}
           </section>
 
-          <section className="grid gap-4 lg:grid-cols-2">
+          {issue.resolutions?.length > 0 && (
+            <section className="space-y-4 rounded-xl border border-[#e5e2d5] bg-white p-4 sm:p-5">
+              <div>
+                <h3 className="font-semibold text-[#20382a]">Resolution evidence</h3>
+                <p className="mt-1 text-sm text-[#68736a]">After-work evidence submitted by the officer.</p>
+              </div>
+              {issue.resolutions.map((resolution) => (
+                <article key={resolution.id} className="grid gap-4 rounded-xl border border-[#ece9df] p-4 sm:grid-cols-2">
+                  <a href={resolution.afterEvidence.url} target="_blank" rel="noreferrer" className="overflow-hidden rounded-xl border border-[#e5e2d5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]">
+                    <img src={resolution.afterEvidence.url} alt="Resolution Photo - after-work photograph" loading="lazy" className="h-64 w-full object-cover" />
+                    <span className="block px-3 py-2 text-xs font-semibold text-[#34483a]">Resolution Photo · {formatDate(resolution.afterEvidence.createdAt)}</span>
+                  </a>
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#9a7832]">Resolution description</p>
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#34483a]">{resolution.summary}</p>
+                    </div>
+                    <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                      <div><dt className="text-xs text-[#68736a]">Submitted by</dt><dd className="text-[#34483a]">{resolution.officer.name}</dd></div>
+                      <div><dt className="text-xs text-[#68736a]">Completed</dt><dd className="text-[#34483a]">{formatDate(resolution.completion.completedAt)}</dd></div>
+                      <div><dt className="text-xs text-[#68736a]">Status change</dt><dd className="text-[#34483a]">{humanize(resolution.completion.statusBefore)} → {humanize(resolution.completion.statusAfter)}</dd></div>
+                      <div><dt className="text-xs text-[#68736a]">Resolution submitted</dt><dd className="text-[#34483a]">{formatDate(resolution.createdAt)}</dd></div>
+                    </dl>
+                  </div>
+                </article>
+              ))}
+            </section>
+          )}
+
+          {issue.progressUpdates?.length > 0 && (
+            <section className="rounded-xl border border-[#e5e2d5] bg-white p-4 sm:p-5">
+              <h3 className="font-semibold text-[#20382a]">Officer progress updates</h3>
+              <ol className="mt-3 space-y-3">
+                {issue.progressUpdates.map((update) => (
+                  <li key={update.id} className="rounded-lg border border-[#ece9df] p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-[#34483a]">{update.officerName}</p>
+                      <time dateTime={update.createdAt} className="text-xs text-[#68736a]">{formatDate(update.createdAt)}</time>
+                    </div>
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#4f5d52]">{update.message}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          <section>
             <div className="rounded-xl border border-[#e5e2d5] bg-white p-4">
               <h3 className="font-semibold text-[#20382a]">Team assignment history</h3>
               {issue.teamAssignmentHistory.length === 0 ? <p className="mt-2 text-sm text-[#68736a]">No team assignment history.</p> : (
                 <ol className="mt-3 space-y-3">
                   {issue.teamAssignmentHistory.map((event) => <li key={event.id} className="border-l-2 border-[#d8c58f] pl-3 text-sm">
                     <p className="font-medium text-[#34483a]">{humanize(event.eventType)} · {event.team?.name ?? event.previousTeam?.name ?? 'No team'}</p>
-                    <p className="mt-1 text-xs text-[#68736a]">{event.admin.name} · {formatDate(event.createdAt)}</p>
-                  </li>)}
-                </ol>
-              )}
-            </div>
-            <div className="rounded-xl border border-[#e5e2d5] bg-white p-4">
-              <h3 className="font-semibold text-[#20382a]">Assignment history</h3>
-              {issue.assignmentHistory.length === 0 ? <p className="mt-2 text-sm text-[#68736a]">No individual assignment history.</p> : (
-                <ol className="mt-3 space-y-3">
-                  {issue.assignmentHistory.map((event) => <li key={event.id} className="border-l-2 border-[#d8c58f] pl-3 text-sm">
-                    <p className="font-medium text-[#34483a]">{humanize(event.eventType)} · {event.officer?.name ?? event.previousOfficer?.name ?? 'No officer'}</p>
                     <p className="mt-1 text-xs text-[#68736a]">{event.admin.name} · {formatDate(event.createdAt)}</p>
                   </li>)}
                 </ol>

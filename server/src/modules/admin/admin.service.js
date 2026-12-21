@@ -294,6 +294,69 @@ export async function getCivicIssueReviewDetails(issueId, storage = objectStorag
       assessedAt: report.assessed_at
     }
   })));
+  const resolutionRows = db.prepare(`
+    SELECT r.id,r.summary,r.created_at,
+           actor.id AS officer_id,actor.display_name AS officer_name,
+           before_evidence.id AS before_evidence_id,before_evidence.object_key AS before_object_key,
+           before_evidence.mime_type AS before_mime_type,before_evidence.byte_size AS before_byte_size,
+           before_evidence.created_at AS before_created_at,
+           after_evidence.id AS after_evidence_id,after_evidence.object_key AS after_object_key,
+           after_evidence.mime_type AS after_mime_type,after_evidence.byte_size AS after_byte_size,
+           after_evidence.created_at AS after_created_at,
+           completed.id AS completion_event_id,completed.status_before AS completion_status_before,
+           completed.status_after AS completion_status_after,completed.created_at AS completion_created_at
+    FROM civic_issue_resolutions r
+    JOIN users actor ON actor.id=r.officer_user_id
+    JOIN civic_issue_repair_evidence before_evidence ON before_evidence.id=r.before_evidence_id
+    JOIN civic_issue_repair_evidence after_evidence ON after_evidence.id=r.after_evidence_id
+    JOIN civic_issue_work_events completed ON completed.id=r.completion_event_id
+    WHERE r.civic_issue_id=? ORDER BY r.created_at,r.id
+  `).all(issueId);
+  issue.resolutions = await Promise.all(resolutionRows.map(async (resolution) => {
+    const [beforeUrl, afterUrl] = await Promise.all([
+      storage.createRepairEvidenceReadUrl(resolution.before_object_key, resolution.before_mime_type),
+      storage.createRepairEvidenceReadUrl(resolution.after_object_key, resolution.after_mime_type)
+    ]);
+    return {
+      id: resolution.id,
+      summary: resolution.summary,
+      officer: { id: resolution.officer_id, name: resolution.officer_name },
+      createdAt: resolution.created_at,
+      beforeEvidence: {
+        id: resolution.before_evidence_id,
+        stage: 'BEFORE',
+        mimeType: resolution.before_mime_type,
+        byteSize: resolution.before_byte_size,
+        createdAt: resolution.before_created_at,
+        url: beforeUrl
+      },
+      afterEvidence: {
+        id: resolution.after_evidence_id,
+        stage: 'AFTER',
+        mimeType: resolution.after_mime_type,
+        byteSize: resolution.after_byte_size,
+        createdAt: resolution.after_created_at,
+        url: afterUrl
+      },
+      completion: {
+        eventId: resolution.completion_event_id,
+        statusBefore: resolution.completion_status_before,
+        statusAfter: resolution.completion_status_after,
+        completedAt: resolution.completion_created_at
+      }
+    };
+  }));
+  issue.progressUpdates = db.prepare(`
+    SELECT p.id,p.message,p.created_at,actor.display_name AS officer_name
+    FROM civic_issue_progress_updates p
+    JOIN users actor ON actor.id=p.officer_user_id
+    WHERE p.civic_issue_id=? ORDER BY p.created_at,p.id
+  `).all(issueId).map(update => ({
+    id: update.id,
+    message: update.message,
+    officerName: update.officer_name,
+    createdAt: update.created_at
+  }));
   return issue;
 }
 

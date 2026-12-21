@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useTranslation } from '../../i18n/LocaleProvider.jsx';
 import { isValidEmail } from '../../utils/validation.js';
 import nammakkalLogo from '../../assets/nammakkal-logo.png';
+import nammakkalLogogreen from '../../assets/nammakkal-logo-green.png'
 
 const initialStep = 'request';
 
@@ -90,7 +91,19 @@ export default function ForgotPassword() {
     <main className="grid min-h-screen place-items-center bg-[#f7f6ef] px-5 py-10 sm:px-8">
       <section className="w-full max-w-md rounded-2xl border border-[#e5e2d5] bg-white p-6 shadow-sm sm:p-9">
         <Link to="/" aria-label="NAMMAKKAL home" className="mb-8 inline-flex rounded-xl bg-[#fbfaf5] p-2">
-          <img className="h-auto w-48" src={nammakkalLogo} alt="NAMMAKKAL" />
+            {/* Mobile logo */}
+            <img
+              className="h-auto w-48 sm:hidden"
+              src={nammakkalLogogreen}
+              alt="NAMMAKKAL"
+            />
+
+            {/* Desktop logo */}
+            <img
+              className="hidden h-auto w-48 sm:block"
+              src={nammakkalLogo}
+              alt="NAMMAKKAL"
+            />
         </Link>
         {step === 'complete' ? (
           <div aria-live="polite">

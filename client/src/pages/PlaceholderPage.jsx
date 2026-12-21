@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getApiErrorMessage } from '../api/errors.js';
 import nammakkalLogo from '../assets/nammakkal-logo.png';
+import nammakkalLogogreen from '../assets/nammakkal-logo-green.png'
 
 // Provides a branded placeholder for dashboard routes that are not implemented yet.
 export default function PlaceholderPage() {

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import nammakkalLogo from '../../assets/nammakkal-logo.png';
+
 import { getApiErrorMessage } from '../../api/errors.js';
 import { isValidEmail } from '../../utils/validation.js';
 import { isValidIndianMobile, normalizeIndianMobile } from '../../utils/phone.js';
@@ -283,14 +284,11 @@ export default function Register() {
       
         {/* Logo */}
         <div className="relative z-10">
-          <Link
-            to="/login"
-            className="inline-block rounded-lg transition-transform duration-300 ease-in-out hover:scale-110 focus-visible:ring-2 focus-visible:ring-[#e2c77f]"
-          >
+          <Link to="/login" className="inline-block">
             <img
               src={nammakkalLogo}
               alt="NamMakkal"
-              className="h-auto w-72 rounded-md transition-shadow duration-300 hover:shadow-xl"
+              className="h-auto w-72 rounded-md"
             />
           </Link>
         </div>

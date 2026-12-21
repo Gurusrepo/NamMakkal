@@ -8,6 +8,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useDismissableLayer } from '../context/DismissableLayerContext.jsx';
 import { getApiErrorMessage } from '../api/errors.js';
 import nammakkalLogo from '../assets/nammakkal-logo.png';
+import nammakkalLogogreen from '../assets/nammakkal-logo-green.png'
+
 
 export const adminNavigationItems = [
   { key: 'overview', label: 'Overview', path: '', icon: LayoutDashboard, available: true },
@@ -148,7 +150,6 @@ export default function AdminLayout() {
               alt="NamMakkal"
               className="h-8 w-auto max-w-36 object-contain"
             />
-            <span className="truncate text-sm font-semibold">Administration</span>
           </Link>
           <button
             ref={triggerRef}

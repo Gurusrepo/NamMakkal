@@ -164,21 +164,16 @@ export default function HelpSupport() {
       >
         <div className="border-b border-[#e5e2d5] bg-[#f7f8f5] p-5 sm:p-7">
           <p className="text-xl font-semibold tracking-normal text-[#9a7832]">
-            ABOUT NamMakkal
+            ABOUT Nam-Makkal
           </p>
 
-          <h2
-            id="about-heading"
-            className="mt-1 text-xs font-semibold text-[#20382a]"
-          >
-            Public services, made easier.
-          </h2>
 
-          <p className="mt-2 text-sm leading-6 text-[#68736a]">
+          <h2 id="about-heading"
+            className="mt-1 text-xs font-semibold text-[#20382a]">
             NamMakkal helps citizens report local issues and follow their
             progress. It brings complaint submission, updates, and
             communication together in one place.
-          </p>
+          </h2>
         </div>
 
         <div className="grid gap-4 p-5 sm:grid-cols-3 sm:p-7">

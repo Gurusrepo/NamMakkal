@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import nammakkalLogo from '../assets/nammakkal-logo.png';
+import nammakkalLogogreen from '../assets/nammakkal-logo-green.png';
+
 
 const sections = [
   ['Purpose of NamMakkal', 'NamMakkal is a citizen engagement platform that helps users document and track local civic complaints. The platform is intended to improve communication and visibility; it is not established as an official government service unless separately and clearly authorized.'],
@@ -24,7 +25,7 @@ export default function TermsAndConditions() {
       <article className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-[#e5e2d5] bg-white shadow-sm">
         <header className="flex flex-col items-center border-b border-[#edf0e9] bg-[#173d2b] px-6 py-8 text-center text-white sm:px-10">
           <Link to="/login" className="inline-block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f] transition-transform duration-300 ease-in-out hover:scale-130">
-            <img src={nammakkalLogo} alt="NamMakkal" className="h-12 w-auto rounded-md bg-white p-1" />
+            <img src={nammakkalLogogreen} alt="NamMakkal" className="h-12 w-auto rounded-md bg-white p-1" />
           </Link>
           <p className="mt-7 text-xs font-semibold uppercase tracking-[0.18em] text-[#e2c77f]">Legal information</p>
           <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Terms &amp; Conditions</h1>

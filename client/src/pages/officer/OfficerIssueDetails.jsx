@@ -588,6 +588,9 @@ export default function OfficerIssueDetails() {
             <label htmlFor="officer-progress-message" className="block text-sm font-medium text-[#34483a]">
               Add a progress update
             </label>
+            <p className="text-sm text-[#68736a]">
+              Record work progress, actions taken, materials used, inspections completed, or any delays. These updates help administrators monitor the issue&apos;s progress.
+            </p>
             <textarea
               id="officer-progress-message"
               value={progressMessage}

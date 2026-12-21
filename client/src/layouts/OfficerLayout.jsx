@@ -5,6 +5,7 @@ import { getApiErrorMessage } from '../api/errors.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useDismissableLayer } from '../context/DismissableLayerContext.jsx';
 import nammakkalLogo from '../assets/nammakkal-logo.png';
+import nammakkalLogogreen from '../assets/nammakkal-logo-green.png'
 
 function NavigationLinks({ onNavigate, isMobile }) {
   const linkClass = ({ isActive }) => [

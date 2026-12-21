@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import nammakkalLogo from '../../assets/nammakkal-logo.png';
+import nammakkalLogogreen from '../../assets/nammakkal-logo-green.png';
 import { getApiErrorMessage } from '../../api/errors.js';
 import { isValidEmail } from '../../utils/validation.js';
 import { useTranslation } from '../../i18n/LocaleProvider.jsx';
@@ -166,14 +167,11 @@ export default function Login() {
 
   {/* Logo */}
   <div className="relative z-10">
-    <Link
-      to="/login"
-      className="inline-block rounded-lg transition-transform duration-300 ease-in-out hover:scale-110 focus-visible:ring-2 focus-visible:ring-[#e2c77f]"
-    >
+    <Link to="/login" className="inline-block">
       <img
         src={nammakkalLogo}
         alt="NamMakkal"
-        className="h-auto w-72 rounded-md transition-shadow duration-300 hover:shadow-xl"
+        className="h-auto w-72 rounded-md"
       />
     </Link>
   </div>
@@ -219,7 +217,7 @@ export default function Login() {
   {/* Mobile logo */}
   <img
     className="mb-10 h-auto w-66 rounded-xl bg-white p-2 shadow-sm transition-transform duration-300 ease-in-out hover:scale-105 lg:hidden"
-    src={nammakkalLogo}
+    src={nammakkalLogogreen}
     alt="NAMMAKKAL"
   />
 
