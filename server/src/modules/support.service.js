@@ -1,10 +1,27 @@
 import { randomBytes } from 'node:crypto';
 import { db } from '../config/database.js';
 
+/**
+ * Creates a unique public support reference.
+ *
+ * @returns {string} Support reference.
+ */
 function createReference() {
   return `NM-${randomBytes(8).toString('hex').toUpperCase()}`;
 }
 
+/**
+ * Creates a citizen support submission and optional screenshot record.
+ *
+ * @param {number} userId - Authenticated citizen identifier.
+ * @param {'BUG_REPORT'|'SUGGESTION'} kind - Submission kind.
+ * @param {Object} fields - Submission fields.
+ * @param {Object|null} file - Verified screenshot file.
+ * @param {Object} storage - Storage adapter.
+ * @returns {Promise<{ referenceId: string, submittedAt: string }>} Submission result.
+ *
+ * @sideeffect Uploads a screenshot, writes the support record, and cleans up on failure.
+ */
 export async function createSupportSubmission(userId, kind, fields, file, storage) {
   const referenceId = createReference();
   let screenshotKey = null;

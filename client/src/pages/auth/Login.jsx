@@ -21,7 +21,6 @@ function getRetryAfterSeconds(error) {
   return Number.isFinite(value) && value > 0 ? Math.ceil(value) : 0;
 }
 
-// Shows a calm loading screen while an existing cookie session is restored.
 function SessionLoading() {
   return (
     <main className="grid min-h-screen place-items-center bg-[#f7f6ef] px-6">
@@ -30,7 +29,6 @@ function SessionLoading() {
   );
 }
 
-// Provides the branded sign-in form and routes users according to their backend role.
 export default function Login() {
   const {
     user, isAuthenticated, isLoading, sessionError, logoutWarning, login, completeLoginOtp,
@@ -58,14 +56,20 @@ export default function Login() {
     return () => window.clearTimeout(timer);
   }, [resendSeconds]);
 
-  // Sends authenticated visitors directly to the landing page for their role.
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
       navigate(roleLandingRoutes[user?.role] ?? '/', { replace: true });
     }
   }, [isAuthenticated, isLoading, navigate, user]);
 
-  // Submits credentials through the shared cookie-based authentication context.
+  /**
+   * Validates credentials and starts either a role landing redirect or OTP verification.
+   *
+   * @param {React.FormEvent<HTMLFormElement>} event - Form submit event.
+   * @returns {Promise<void>}
+   *
+   * @sideeffect Calls the authentication API and updates form/session state.
+   */
   async function handleSubmit(event) {
     event.preventDefault();
     setErrorMessage('');
@@ -99,6 +103,14 @@ export default function Login() {
     }
   }
 
+  /**
+   * Completes login or registration email verification.
+   *
+   * @param {React.FormEvent<HTMLFormElement>} event - Form submit event.
+   * @returns {Promise<void>}
+   *
+   * @sideeffect Calls verification APIs and navigates after successful authentication.
+   */
   async function handleVerifyOtp(event) {
     event.preventDefault();
     setErrorMessage('');
@@ -124,6 +136,13 @@ export default function Login() {
     }
   }
 
+  /**
+   * Retries server-confirmed logout after a local session cleanup.
+   *
+   * @returns {Promise<void>}
+   *
+   * @sideeffect Calls the logout API and updates retry status.
+   */
   async function handleRetryLogout() {
     setErrorMessage('');
     setLogoutRetryMessage('');
@@ -138,7 +157,6 @@ export default function Login() {
     }
   }
 
-  // Keeps the password field synchronized with the form state.
   function handlePasswordChange(event) {
     setPassword(event.target.value);
     setVerificationRequired(false);
@@ -147,7 +165,6 @@ export default function Login() {
     setVerificationMessage('');
   }
 
-  // Toggles password visibility for easier entry on personal devices.
   function handlePasswordVisibility() {
     setShowPassword(!showPassword);
   }
@@ -177,7 +194,7 @@ export default function Login() {
   </div>
 
   {/* Main content */}
-  <div className="relative z-10 my-auto max-w-xl py-16">
+  <div className="relative z-10 max-w-xl py-16">
 
     <p className="mb-6 inline-block font-['Inter'] text-sm font-bold uppercase tracking-[0.24em] text-[#e2c77f] transition-transform duration-300 ease-in-out hover:scale-105">
       Together, We Build Better Tomorrow
@@ -196,7 +213,7 @@ export default function Login() {
   </div>
 
   {/* Footer */}
-  <div className="relative z-10 mt-auto pt-8">
+  <div className="relative z-10 mt-8 pt-8">
     <p className="text-sm text-white/55">
       By continuing, you agree to our{" "}
       <a
@@ -256,7 +273,7 @@ export default function Login() {
                 setVerificationRequired(false);
                 setVerificationCode('');
                 setVerificationMessage('');
-              }} className="w-full rounded-xl border border-[#d9ded5] bg-white px-5 py-4 text-base text-[#24362a] outline-none placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10" placeholder="Enter your email address" />
+              }} className="nm-control w-full text-[#24362a] outline-none placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10" placeholder="Enter your email address" />
             </div>
             <div>
               <label htmlFor="login-password" className="mb-2 block text-sm font-medium text-[#34483a]">Password</label>
@@ -308,7 +325,7 @@ export default function Login() {
             </div>
 
             </div>
-            <button type="submit" disabled={isSubmitting} className="flex w-full items-center justify-center rounded-xl bg-[#1d4933] px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#163b29] focus:outline-none focus:ring-4 focus:ring-[#477454]/25 disabled:cursor-not-allowed disabled:opacity-65">
+            <button type="submit" disabled={isSubmitting} className="nm-button nm-button-primary w-full shadow-sm transition hover:bg-[#163b29] focus:outline-none focus:ring-4 focus:ring-[#477454]/25 disabled:cursor-not-allowed disabled:opacity-65">
               {isSubmitting ? (
                 <><span aria-hidden="true" className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white/50 border-t-white motion-reduce:animate-none" />Signing you in...</>
               ) : verificationRequired ? 'Send or resend email code' : 'Sign in'}
@@ -318,10 +335,10 @@ export default function Login() {
             </div>
           </form>
 
-          {verificationRequired && <section aria-labelledby="login-verification-title" className="mt-5 space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm">
+          {verificationRequired && <section aria-labelledby="login-verification-title" className="mt-5 space-y-4 nm-card nm-card-padding">
                         
             <div>
-              <h3 id="login-verification-title" className="text-lg font-semibold text-[#20382a]">
+              <h3 id="login-verification-title" className="nm-section-title">
                 Verify your email
               </h3>
               {otpDestination && (
@@ -333,8 +350,8 @@ export default function Login() {
 
             <form onSubmit={handleVerifyOtp} className="space-y-3" aria-busy={isSubmitting}>
               <label htmlFor="login-otp-code" className="block text-sm font-medium text-[#34483a]">Verification code</label>
-              <input id="login-otp-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 6))} className="w-full rounded-xl border border-[#d9ded5] bg-white px-4 py-3 text-sm lg:px-5 lg:py-4 lg:text-base text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10" />
-              <button type="submit" disabled={isSubmitting || verificationCode.length !== 6} className="flex min-h-11 w-full items-center justify-center rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white disabled:opacity-60">{isSubmitting ? 'Verifying...' : verificationPurpose === 'REGISTRATION' ? 'Verify email and continue' : 'Verify code and sign in'}</button>
+              <input id="login-otp-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 6))} className="nm-control w-full lg:px-5 lg:py-4 lg:text-base text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10" />
+              <button type="submit" disabled={isSubmitting || verificationCode.length !== 6} className="nm-button nm-button-primary w-full disabled:opacity-60">{isSubmitting ? 'Verifying...' : verificationPurpose === 'REGISTRATION' ? 'Verify email and continue' : 'Verify code and sign in'}</button>
             </form>
             <button type="button" disabled={isSubmitting || resendSeconds > 0} onClick={async () => {
               setErrorMessage('');

@@ -1,5 +1,9 @@
 import { db } from '../../config/database.js';
 
+// ==========================================
+// ANNOUNCEMENT MAPPING
+// ==========================================
+
 const ANNOUNCEMENT_COLUMNS = `id,title,description,published_at,created_at,
   is_published,is_public,priority,starts_at,expires_at`;
 
@@ -26,12 +30,31 @@ export class AnnouncementError extends Error {
   }
 }
 
+/**
+ * Validates announcement schedule ordering.
+ *
+ * @param {string|null} startsAt - Schedule start timestamp.
+ * @param {string|null} expiresAt - Schedule expiry timestamp.
+ * @returns {void}
+ * @throws {AnnouncementError} If expiry is not later than start.
+ */
 function assertValidSchedule(startsAt, expiresAt) {
   if (startsAt && expiresAt && Date.parse(expiresAt) <= Date.parse(startsAt)) {
     throw new AnnouncementError('Expiry must be later than the start time');
   }
 }
 
+// ==========================================
+// PUBLIC ANNOUNCEMENTS
+// ==========================================
+
+/**
+ * Lists currently published public announcements.
+ *
+ * @param {{ limit: number, offset: number }} pagination - Pagination values.
+ * @param {string} now - Current timestamp used for schedule checks.
+ * @returns {{ items: Object[], pagination: Object }} Public announcement list.
+ */
 export function listAnnouncements({ limit, offset }, now = new Date().toISOString()) {
   const rows = db.prepare(`SELECT ${ANNOUNCEMENT_COLUMNS}
     FROM civic_announcements
@@ -52,6 +75,13 @@ export function listAnnouncements({ limit, offset }, now = new Date().toISOStrin
   };
 }
 
+/**
+ * Retrieves one currently published public announcement.
+ *
+ * @param {number} id - Announcement identifier.
+ * @param {string} now - Current timestamp used for schedule checks.
+ * @returns {Object|null} Public announcement or null.
+ */
 export function getAnnouncement(id, now = new Date().toISOString()) {
   const row = db.prepare(`SELECT ${ANNOUNCEMENT_COLUMNS}
     FROM civic_announcements
@@ -62,6 +92,17 @@ export function getAnnouncement(id, now = new Date().toISOString()) {
   return row ? mapAnnouncement(row) : null;
 }
 
+// ==========================================
+// ADMIN ANNOUNCEMENT MANAGEMENT
+// ==========================================
+
+/**
+ * Lists announcements for Admin management with filters.
+ *
+ * @param {Object} filters - Pagination, search, status, priority, and schedule filters.
+ * @param {string} now - Current timestamp used for schedule checks.
+ * @returns {{ items: Object[], pagination: Object }} Admin announcement list.
+ */
 export function listAdminAnnouncements({
   limit, offset, search, status, priority, scheduleStatus
 }, now = new Date().toISOString()) {
@@ -110,12 +151,27 @@ export function listAdminAnnouncements({
   };
 }
 
+/**
+ * Retrieves one announcement for Admin management.
+ *
+ * @param {number} id - Announcement identifier.
+ * @returns {Object|null} Admin announcement or null.
+ */
 export function getAdminAnnouncement(id) {
   const row = db.prepare(`SELECT ${ANNOUNCEMENT_COLUMNS}
     FROM civic_announcements WHERE id=?`).get(id);
   return row ? mapAdminAnnouncement(row) : null;
 }
 
+/**
+ * Creates a draft announcement.
+ *
+ * @param {number} adminId - Admin identifier.
+ * @param {Object} input - Announcement fields.
+ * @returns {Object} Created announcement.
+ *
+ * @sideeffect Writes an announcement draft to SQLite.
+ */
 export function createAnnouncement(adminId, {
   title, description, priority = 'NORMAL', startsAt = null, expiresAt = null
 }) {
@@ -135,6 +191,15 @@ const editableColumns = {
   expiresAt: 'expires_at'
 };
 
+/**
+ * Updates editable announcement fields.
+ *
+ * @param {number} id - Announcement identifier.
+ * @param {Object} updates - Fields to update.
+ * @returns {Object|null} Updated announcement or null.
+ *
+ * @sideeffect Updates announcement fields in SQLite.
+ */
 export function updateAnnouncement(id, updates) {
   const current = db.prepare(`SELECT ${ANNOUNCEMENT_COLUMNS}
     FROM civic_announcements WHERE id=?`).get(id);
@@ -151,6 +216,15 @@ export function updateAnnouncement(id, updates) {
   return getAdminAnnouncement(id);
 }
 
+/**
+ * Sets announcement publication state.
+ *
+ * @param {number} id - Announcement identifier.
+ * @param {boolean} isPublished - Desired publication state.
+ * @returns {Object|null} Updated announcement or null.
+ *
+ * @sideeffect Updates publication fields and timestamp.
+ */
 export function setAnnouncementPublication(id, isPublished) {
   const current = db.prepare(`SELECT is_published
     FROM civic_announcements WHERE id=?`).get(id);
@@ -169,6 +243,14 @@ export function setAnnouncementPublication(id, isPublished) {
   return getAdminAnnouncement(id);
 }
 
+/**
+ * Deletes an announcement.
+ *
+ * @param {number} id - Announcement identifier.
+ * @returns {boolean} Whether a row was deleted.
+ *
+ * @sideeffect Deletes the announcement row.
+ */
 export function deleteAnnouncement(id) {
   return db.prepare('DELETE FROM civic_announcements WHERE id=?').run(id).changes > 0;
 }

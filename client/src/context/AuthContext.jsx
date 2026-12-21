@@ -5,7 +5,14 @@ import { advanceSessionEpoch } from '../api/sessionEpoch.js';
 
 const AuthContext = createContext(null);
 
-// Provides the backend-managed user session to the application.
+/**
+ * Provides backend-managed authentication state and actions to descendant components.
+ *
+ * @param {{ children: import('react').ReactNode }} props - Provider props.
+ * @returns {import('react').ReactElement} Authentication context provider.
+ *
+ * @sideeffect Calls the current-session API and updates shared authentication state.
+ */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -89,7 +96,14 @@ export function AuthProvider({ children }) {
     return authApi.resendRegistrationEmail(credentials);
   }
 
-  // Adopts a user only after the backend has issued a complete session.
+  /**
+   * Logs in with credentials and adopts the returned user after a complete session is issued.
+   *
+   * @param {{ email: string, password: string }} credentials - Login credentials.
+   * @returns {Promise<Object>} Login result or OTP challenge.
+   *
+   * @sideeffect Updates shared user and session state when login succeeds.
+   */
   async function login(credentials) {
     const result = await authApi.login(credentials);
     if (result.requiresOtpVerification || result.requiresEmailVerification) return result;
@@ -180,7 +194,14 @@ export function AuthProvider({ children }) {
     return updatedUser;
   }
 
-  // Clears local auth state even when the backend logout request fails.
+  /**
+   * Logs out through the API and clears local auth state.
+   *
+   * @returns {Promise<void>}
+   * @throws {Error} If the server cannot confirm logout.
+   *
+   * @sideeffect Clears local auth state even when the server logout request fails.
+   */
   async function logout() {
     authVersion.current += 1;
     setLogoutWarning(false);
@@ -223,7 +244,12 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// Reads the shared authentication context from a component.
+/**
+ * Reads the shared authentication context from a component.
+ *
+ * @returns {Object} Authentication state and actions.
+ * @throws {Error} If called outside AuthProvider.
+ */
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth must be used inside AuthProvider');

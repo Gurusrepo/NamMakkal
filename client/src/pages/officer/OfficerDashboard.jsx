@@ -34,7 +34,7 @@ function SectionHeading({ id, title, icon: Icon }) {
   return (
     <div className="flex items-center gap-2">
       {Icon && <Icon className="h-5 w-5 text-[#477454]" aria-hidden="true" />}
-      <h2 id={id} className="text-lg font-semibold text-[#20382a]">{title}</h2>
+      <h2 id={id} className="nm-section-title">{title}</h2>
     </div>
   );
 }
@@ -83,15 +83,15 @@ export default function OfficerDashboard() {
   const displayName = typeof user?.name === 'string' ? user.name.trim() : '';
 
   return (
-    <div className="space-y-8">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">
+    <div className="nm-page">
+      <header className="nm-page-header">
+        <p className="nm-page-eyebrow">
           Officer workspace
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#20382a] sm:text-4xl">
+        <h1 className="nm-page-title">
           Welcome, {displayName || 'Officer'}
         </h1>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-[#68736a]">
+        <p className="nm-page-description">
           Review the issues assigned to your ward teams and keep track of their current status.
         </p>
       </header>
@@ -124,11 +124,11 @@ export default function OfficerDashboard() {
             {teams.map((team) => (
               <article
                 key={team.id}
-                className="rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5"
+                className="nm-card nm-card-padding"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-base font-semibold text-[#20382a]">{team.name}</h3>
+                    <h3 className="truncate text-base nm-card-title">{team.name}</h3>
                     <p className="mt-1 flex items-center gap-1.5 text-sm text-[#68736a]">
                       <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{team.ward.name} ({team.ward.code})</span>
@@ -168,12 +168,12 @@ export default function OfficerDashboard() {
             {activeIssues.map((issue) => (
               <article
                 key={issue.id}
-                className="rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5"
+                className="nm-card nm-card-padding"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#758077]">Issue #{issue.id}</p>
-                    <h3 className="mt-1 text-base font-semibold text-[#20382a]">
+                    <h3 className="mt-1 text-base nm-card-title">
                       <Link
                         to={`/officer/issues/${issue.id}`}
                         className="rounded-sm underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40"
@@ -215,7 +215,7 @@ export default function OfficerDashboard() {
       </section>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <section aria-labelledby="recent-assignments-heading" className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+        <section aria-labelledby="recent-assignments-heading" className="space-y-4 nm-card nm-card-padding">
           <SectionHeading id="recent-assignments-heading" title="Recent assignments" icon={ClipboardList} />
           {recentAssignments.length === 0 ? (
             <EmptyState>No recent assignments to show.</EmptyState>
@@ -241,7 +241,7 @@ export default function OfficerDashboard() {
           )}
         </section>
 
-        <section aria-labelledby="recent-activity-heading" className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+        <section aria-labelledby="recent-activity-heading" className="space-y-4 nm-card nm-card-padding">
           <SectionHeading id="recent-activity-heading" title="Recent team activity" icon={Activity} />
           {recentActivity.length === 0 ? (
             <EmptyState>No recent team activity to show.</EmptyState>

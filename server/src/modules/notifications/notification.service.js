@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 import { db } from '../../config/database.js';
 
+// ==========================================
+// NOTIFICATION MAPPING
+// ==========================================
+
 const mapNotification = (row) => ({
   id: row.id,
   title: row.title,
@@ -56,6 +60,18 @@ function createForRecipients(recipients, { eventKey, notificationType, title, me
   return created;
 }
 
+// ==========================================
+// NOTIFICATION CREATION
+// ==========================================
+
+/**
+ * Creates an in-app notification for an Admin support update.
+ *
+ * @param {Object} input - Support update details.
+ * @returns {number} Number of notifications created.
+ *
+ * @sideeffect Writes a notification with a stable event key.
+ */
 export function createSupportUpdateNotification({
   userId,
   kind,
@@ -99,6 +115,17 @@ export function notifyAssignedTeam(issueId, assignmentEventId) {
   });
 }
 
+// ==========================================
+// NOTIFICATION READS
+// ==========================================
+
+/**
+ * Lists notifications for a user with pagination.
+ *
+ * @param {number} userId - User identifier.
+ * @param {{ limit: number, offset: number, unreadOnly: boolean }} filters - Pagination and read filters.
+ * @returns {{ items: Object[], pagination: Object }} Notification list.
+ */
 export function listNotifications(userId, { limit, offset, unreadOnly }) {
   const where = unreadOnly ? 'user_id=? AND is_read=0' : 'user_id=?';
   const rows = db.prepare(`SELECT id,title,message,notification_type,related_complaint_id,
@@ -112,11 +139,26 @@ export function listNotifications(userId, { limit, offset, unreadOnly }) {
   };
 }
 
+/**
+ * Counts unread notifications for a user.
+ *
+ * @param {number} userId - User identifier.
+ * @returns {number} Unread notification count.
+ */
 export function getUnreadCount(userId) {
   return db.prepare('SELECT COUNT(*) AS count FROM notifications WHERE user_id=? AND is_read=0')
     .get(userId).count;
 }
 
+/**
+ * Marks one notification read for a user.
+ *
+ * @param {number} userId - User identifier.
+ * @param {number} notificationId - Notification identifier.
+ * @returns {Object|null} Updated notification or null when not owned.
+ *
+ * @sideeffect Updates the notification read flag.
+ */
 export function markNotificationRead(userId, notificationId) {
   db.prepare('UPDATE notifications SET is_read=1 WHERE id=? AND user_id=?')
     .run(notificationId, userId);
@@ -126,6 +168,14 @@ export function markNotificationRead(userId, notificationId) {
   return row ? mapNotification(row) : null;
 }
 
+/**
+ * Marks all unread notifications read for a user.
+ *
+ * @param {number} userId - User identifier.
+ * @returns {number} Number of notifications updated.
+ *
+ * @sideeffect Updates notification read flags.
+ */
 export function markAllNotificationsRead(userId) {
   return db.prepare('UPDATE notifications SET is_read=1 WHERE user_id=? AND is_read=0')
     .run(userId).changes;

@@ -37,6 +37,14 @@ const activeAssignmentScope = `
   )
 `;
 
+/**
+ * Verifies that an officer belongs to the current team assignment for an issue.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @param {number} officerId - Officer identifier.
+ * @returns {Object} Current issue access record.
+ * @throws {OfficerWorkflowError} If the issue or team assignment is not accessible.
+ */
 function requireAccess(issueId, officerId) {
   const access = currentAccess.get(officerId, issueId);
   if (!access) throw new OfficerWorkflowError('Civic issue not found', 404);
@@ -149,7 +157,19 @@ const recordProgressUpdateTx = db.transaction((issueId, officerId, message) => {
     officerName: update.officer_name, createdAt: update.created_at };
 });
 
+/**
+ * Creates the officer workflow service with an injectable storage adapter.
+ *
+ * @param {Object} storage - Storage adapter used for repair evidence.
+ * @returns {Object} Officer workflow methods.
+ */
 export function createOfficerService(storage = objectStorage) {
+  /**
+   * Retrieves the officer profile and active team memberships.
+   *
+   * @param {number} officerId - Officer identifier.
+   * @returns {Object} Officer profile and team list.
+   */
   function getProfile(officerId) {
     const officer = db.prepare(`SELECT id,display_name,email,employee_id FROM users
       WHERE id=? AND role='OFFICER' AND account_status='ACTIVE'`).get(officerId);
@@ -174,6 +194,13 @@ export function createOfficerService(storage = objectStorage) {
     };
   }
 
+  /**
+   * Lists civic issues assigned to teams where the officer is an active member.
+   *
+   * @param {number} officerId - Officer identifier.
+   * @param {Object} filters - Pagination, status, department, and search filters.
+   * @returns {{ items: Object[], pagination: Object }} Assigned issue list.
+   */
   function listIssues(officerId, {
     limit, offset, status, department, category, severity, teamId, wardId,
     assignedFrom, assignedTo, search, sort
@@ -269,6 +296,12 @@ export function createOfficerService(storage = objectStorage) {
       pagination: { limit, offset, hasMore } };
   }
 
+  /**
+   * Builds the officer dashboard summary, team workload, and active issue list.
+   *
+   * @param {number} officerId - Officer identifier.
+   * @returns {Object} Dashboard data.
+   */
   function getDashboard(officerId) {
     const counts = db.prepare(`SELECT COUNT(*) AS total_assigned,
         COALESCE(SUM(CASE WHEN i.status='OPEN' THEN 1 ELSE 0 END),0) AS open,
@@ -354,6 +387,15 @@ export function createOfficerService(storage = objectStorage) {
     };
   }
 
+  /**
+   * Retrieves detailed issue data for an officer with current team access.
+   *
+   * @param {number} issueId - Civic issue identifier.
+   * @param {number} officerId - Officer identifier.
+   * @returns {Promise<Object>} Issue details with reports, evidence, and workflow history.
+   *
+   * @sideeffect Creates signed URLs for complaint and repair evidence media.
+   */
   async function getIssue(issueId, officerId) {
     const row = requireAccess(issueId, officerId);
     const reports = db.prepare(`SELECT c.id,c.status,c.title,c.description,c.address,c.latitude,c.longitude,
@@ -482,6 +524,13 @@ export function createOfficerService(storage = objectStorage) {
     };
   }
 
+  /**
+   * Builds the full officer-visible timeline for a current team assignment.
+   *
+   * @param {number} issueId - Civic issue identifier.
+   * @param {number} officerId - Officer identifier.
+   * @returns {{ items: Object[] }} Timeline events.
+   */
   function getIssueTimeline(issueId, officerId) {
     const access = requireAccess(issueId, officerId);
     const items = [];
@@ -606,6 +655,17 @@ export function createOfficerService(storage = objectStorage) {
     return { items };
   }
 
+  /**
+   * Uploads repair evidence and records the corresponding work event.
+   *
+   * @param {number} issueId - Civic issue identifier.
+   * @param {number} officerId - Officer identifier.
+   * @param {'BEFORE'|'AFTER'} stage - Evidence stage.
+   * @param {Object} file - Verified uploaded image.
+   * @returns {Promise<Object>} Stored evidence metadata.
+   *
+   * @sideeffect Uploads to Supabase and writes evidence/work-event records.
+   */
   async function uploadEvidence(issueId, officerId, stage, file) {
     const beforeUpload = requireAccess(issueId, officerId);
     validateEvidenceStage(beforeUpload, stage);
@@ -640,6 +700,15 @@ export function createOfficerService(storage = objectStorage) {
     if (stage === 'AFTER' && access.status !== 'IN_PROGRESS') throw new OfficerWorkflowError('AFTER evidence can only be added to IN_PROGRESS issues');
   }
 
+  /**
+   * Lists repair evidence for the current assignment and creates signed URLs.
+   *
+   * @param {number} issueId - Civic issue identifier.
+   * @param {number} officerId - Officer identifier.
+   * @returns {Promise<Object[]>} Evidence records with signed URLs.
+   *
+   * @sideeffect Creates short-lived Supabase signed URLs.
+   */
   async function listEvidence(issueId, officerId) {
     const access = requireAccess(issueId, officerId);
     const rows = db.prepare(`SELECT id,stage,mime_type,byte_size,object_key,created_at FROM civic_issue_repair_evidence

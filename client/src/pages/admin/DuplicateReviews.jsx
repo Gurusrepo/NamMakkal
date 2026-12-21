@@ -70,16 +70,16 @@ export default function DuplicateReviews() {
   }
 
   return (
-    <div className="space-y-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Issue integrity</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#20382a]">Duplicate review</h1>
-        <p className="mt-2 text-sm leading-6 text-[#68736a]">Review system-generated candidates. Approval preserves the selected issue as canonical and records the merge history.</p>
+    <div className="nm-page">
+      <header className="nm-page-header">
+        <p className="nm-page-eyebrow">Issue integrity</p>
+        <h1 className="nm-page-title">Duplicate review</h1>
+        <p className="nm-page-description">Review system-generated candidates. Approval preserves the selected issue as canonical and records the merge history.</p>
       </header>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:flex-row sm:items-end sm:justify-between">
+      <section className="flex flex-col gap-3 nm-card nm-card-padding sm:flex-row sm:items-end sm:justify-between">
         <label className="max-w-xs text-sm font-medium text-[#34483a]">Candidate status
-          <select value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+          <select value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} className="nm-control mt-1 w-full">
             {STATUSES.map((value) => <option key={value} value={value}>{humanize(value)}</option>)}
           </select>
         </label>
@@ -95,11 +95,11 @@ export default function DuplicateReviews() {
             const pending = item.status === 'PENDING';
             const score = Math.round((item.score ?? 0) * 100);
             return (
-              <article key={item.suggestionId} className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+              <article key={item.suggestionId} className="space-y-4 nm-card nm-card-padding">
                 <header className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="text-xs text-[#68736a]">Candidate #{item.suggestionId}</p>
-                    <h2 className="mt-1 text-lg font-semibold text-[#20382a]">Issue #{item.issueA.id} and issue #{item.issueB.id}</h2>
+                    <h2 className="mt-1 nm-section-title">Issue #{item.issueA.id} and issue #{item.issueB.id}</h2>
                   </div>
                   <span className="rounded-full bg-[#f3f0e5] px-3 py-1 text-xs font-semibold text-[#5b624c]">{humanize(item.status)}</span>
                 </header>
@@ -119,13 +119,13 @@ export default function DuplicateReviews() {
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl border border-[#e5e2d5] p-4">
-                    <p className="text-sm font-semibold text-[#20382a]">Deterministic match · {score}%</p>
+                    <p className="text-sm nm-card-title">Deterministic match · {score}%</p>
                     <p className="mt-1 text-xs leading-5 text-[#68736a]">
                       {item.signals.distanceMeters} m apart · {item.signals.timeDifferenceHours} hours apart · category signal {humanize(item.signals.categoryStatus)}
                     </p>
                   </div>
                   <div className="rounded-xl border border-[#e5e2d5] p-4">
-                    <p className="text-sm font-semibold text-[#20382a]">AI review</p>
+                    <p className="text-sm nm-card-title">AI review</p>
                     {item.aiAssessment ? (
                       <>
                         <p className="mt-1 text-sm text-[#34483a]">{humanize(item.aiAssessment.result)} · {Math.round(item.aiAssessment.confidence * 100)}% confidence</p>

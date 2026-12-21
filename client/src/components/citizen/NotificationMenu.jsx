@@ -225,7 +225,7 @@ export default function NotificationMenu() {
       {isOpen && createPortal(
         <section ref={panelRef} id="citizen-notification-menu" role="region" aria-label="Notifications" style={{ ...panelStyle, position: 'fixed', boxSizing: 'border-box', zIndex: 1000, visibility: panelStyle ? 'visible' : 'hidden' }} className="overflow-y-auto rounded-2xl border border-[#e5e2d5] bg-white p-4 text-[#24362a] shadow-xl">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold text-[#20382a]">Notifications</h2>
+            <h2 className="nm-section-title">Notifications</h2>
             <button type="button" onClick={refreshMenu} className="rounded px-2 py-1 text-sm font-semibold text-[#1d4933] underline underline-offset-2">Refresh</button>
           </div>
           <div className="mt-2 flex items-center justify-between gap-3">
@@ -245,7 +245,7 @@ export default function NotificationMenu() {
                 {items.map((item) => (
                   <article key={item.id} className={`rounded-xl border p-3 ${item.isRead ? 'border-[#e5e2d5] bg-white' : 'border-[#d4e2d3] bg-[#f2f8f1]'}`}>
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-[#20382a]">{item.title}</h3>
+                      <h3 className="text-sm nm-card-title">{item.title}</h3>
                       {!item.isRead && <span aria-label="Unread" className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#2b7650]" />}
                     </div>
                     <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-[#526258]">{item.message}</p>

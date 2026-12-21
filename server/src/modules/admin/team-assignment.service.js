@@ -2,6 +2,10 @@ import { db } from '../../config/database.js';
 import { departments } from '../intelligence/intelligence.taxonomy.js';
 import { notifyAssignedTeam } from '../notifications/notification.service.js';
 
+// ==========================================
+// TEAM ASSIGNMENT VALIDATION
+// ==========================================
+
 export class TeamAssignmentError extends Error {
   constructor(message, status = 409) { super(message); this.status = status; }
 }
@@ -15,15 +19,39 @@ const findTeam = db.prepare(`SELECT t.id,t.name,t.department,t.is_active,w.id AS
       AND u.role='OFFICER' AND u.account_status='ACTIVE') AS active_member_count
   FROM ward_teams t JOIN wards w ON w.id=t.ward_id WHERE t.id=?`);
 
+/**
+ * Ensures the acting user is an Admin.
+ *
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {void}
+ * @throws {TeamAssignmentError} If authorization fails.
+ */
 function requireAdmin(adminId) {
   if (!findAdmin.get(adminId)) throw new TeamAssignmentError('Admin authorization is required', 403);
 }
+
+/**
+ * Ensures the issue is available for team routing.
+ *
+ * @param {Object|null} issue - Civic issue row.
+ * @returns {void}
+ * @throws {TeamAssignmentError} If the issue is missing or merged.
+ */
 function requireRoutableIssue(issue) {
   if (!issue) throw new TeamAssignmentError('Civic issue not found', 404);
   if (issue.status === 'MERGED' || issue.merged_into_issue_id !== null) {
     throw new TeamAssignmentError('Merged civic issues cannot be routed', 409);
   }
 }
+
+/**
+ * Ensures a team is active, routed to the approved department, and staffed.
+ *
+ * @param {number} teamId - Ward team identifier.
+ * @param {string} routingDepartment - Approved department.
+ * @returns {Object} Active team row.
+ * @throws {TeamAssignmentError} If routing constraints fail.
+ */
 function requireTeam(teamId, routingDepartment) {
   if (!departments.includes(routingDepartment)) throw new TeamAssignmentError('Invalid routing department', 400);
   const team = findTeam.get(teamId);
@@ -61,6 +89,18 @@ const assignTx = db.transaction((issueId, teamId, routingDepartment, adminId) =>
   notifyAssignedTeam(issueId, Number(event.lastInsertRowid));
   return assignmentResult({ eventId: Number(event.lastInsertRowid), issueId, eventType: 'ASSIGNED', team, routingDepartment, adminId });
 });
+
+/**
+ * Assigns an issue to an active ward team.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @param {number} teamId - Ward team identifier.
+ * @param {string} department - Approved routing department.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Assignment event result.
+ *
+ * @sideeffect Updates the issue assignment and appends immutable history.
+ */
 export const assignIssueToTeam = (issueId, teamId, department, adminId) => assignTx.immediate(issueId, teamId, department, adminId);
 
 const reassignTx = db.transaction((issueId, teamId, routingDepartment, adminId) => {
@@ -85,6 +125,18 @@ const reassignTx = db.transaction((issueId, teamId, routingDepartment, adminId) 
   notifyAssignedTeam(issueId, Number(event.lastInsertRowid));
   return assignmentResult({ eventId: Number(event.lastInsertRowid), issueId, eventType: 'REASSIGNED', previousTeam, team, routingDepartment, adminId });
 });
+
+/**
+ * Reassigns an issue to another active ward team.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @param {number} teamId - New ward team identifier.
+ * @param {string} department - Approved routing department.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Reassignment event result.
+ *
+ * @sideeffect Updates the issue assignment and appends immutable history.
+ */
 export const reassignIssueTeam = (issueId, teamId, department, adminId) => reassignTx.immediate(issueId, teamId, department, adminId);
 
 const unassignTx = db.transaction((issueId, adminId) => {
@@ -106,4 +158,14 @@ const unassignTx = db.transaction((issueId, adminId) => {
     VALUES(?,'UNASSIGNED',?,NULL,?,?)`).run(issueId, previousTeam.id, approvedDepartment, adminId);
   return assignmentResult({ eventId: Number(event.lastInsertRowid), issueId, eventType: 'UNASSIGNED', previousTeam, team: null, routingDepartment: approvedDepartment, adminId });
 });
+
+/**
+ * Removes the current ward-team assignment.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Unassignment event result.
+ *
+ * @sideeffect Clears the issue assignment and appends immutable history.
+ */
 export const unassignIssueTeam = (issueId, adminId) => unassignTx.immediate(issueId, adminId);

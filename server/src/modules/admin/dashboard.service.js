@@ -1,5 +1,9 @@
 import { db } from '../../config/database.js';
 
+// ==========================================
+// ADMIN DASHBOARD QUERIES
+// ==========================================
+
 const complaintCounts = db.prepare(`
   SELECT COUNT(c.id) AS total,
     COALESCE(SUM(CASE WHEN i.status='OPEN' THEN 1 ELSE 0 END),0) AS open,
@@ -48,6 +52,11 @@ const recentAnnouncements = db.prepare(`
   LIMIT 5
 `);
 
+/**
+ * Builds aggregate counts and recent activity for the Admin dashboard.
+ *
+ * @returns {Object} Dashboard summary and recent records.
+ */
 export function getAdminDashboard() {
   const complaints = complaintCounts.get();
   const support = supportCounts.get();

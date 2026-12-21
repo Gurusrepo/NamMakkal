@@ -107,7 +107,7 @@ export default function ForgotPassword() {
         </Link>
         {step === 'complete' ? (
           <div aria-live="polite">
-            <h1 className="text-2xl font-semibold text-[#20382a]">{t('auth.successTitle')}</h1>
+            <h1 className="text-2xl nm-card-title">{t('auth.successTitle')}</h1>
             <p className="mt-3 text-sm leading-6 text-[#68736a]">{infoMessage}</p>
             <Link to="/login" className="mt-7 flex min-h-11 items-center justify-center rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white">
               {t('auth.backToLogin')}
@@ -115,14 +115,14 @@ export default function ForgotPassword() {
           </div>
         ) : (
           <>
-            <h1 className="text-2xl font-semibold text-[#20382a]">{t('auth.forgotTitle')}</h1>
+            <h1 className="text-2xl nm-card-title">{t('auth.forgotTitle')}</h1>
             <p className="mt-3 text-sm leading-6 text-[#68736a]">{t('auth.forgotIntro')}</p>
             {errorMessage && <p role="alert" className="mt-5 rounded-xl border border-[#e9c9c2] bg-[#fff5f2] px-4 py-3 text-sm text-[#8b3c2d]">{errorMessage}</p>}
             {step === 'request' ? (
               <form className="mt-6 space-y-4" onSubmit={handleRequestCode} aria-busy={isSubmitting}>
                 <label htmlFor="reset-email" className="block text-sm font-medium text-[#34483a]">{t('auth.emailLabel')}</label>
                 <input id="reset-email" name="email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-xl border border-[#d9ded5] px-4 py-3 text-sm text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10" />
-                <button type="submit" disabled={isSubmitting} className="flex min-h-11 w-full items-center justify-center rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white disabled:opacity-60">
+                <button type="submit" disabled={isSubmitting} className="nm-button nm-button-primary w-full disabled:opacity-60">
                   {isSubmitting ? t('auth.sending') : t('auth.requestResetCode')}
                 </button>
               </form>
@@ -143,7 +143,7 @@ export default function ForgotPassword() {
                     <label htmlFor="reset-confirm-password" className="mb-2 block text-sm font-medium text-[#34483a]">{t('auth.confirmPassword')}</label>
                     <input id="reset-confirm-password" name="confirmPassword" type="password" autoComplete="new-password" minLength={10} maxLength={72} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="w-full rounded-xl border border-[#d9ded5] px-4 py-3 text-sm text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10" />
                   </div>
-                  <button type="submit" disabled={isSubmitting || code.length !== 6} className="flex min-h-11 w-full items-center justify-center rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white disabled:opacity-60">
+                  <button type="submit" disabled={isSubmitting || code.length !== 6} className="nm-button nm-button-primary w-full disabled:opacity-60">
                     {isSubmitting ? t('auth.resetting') : t('auth.resetPassword')}
                   </button>
                 </form>

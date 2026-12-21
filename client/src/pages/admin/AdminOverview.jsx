@@ -35,7 +35,7 @@ function formatDate(value) {
 function SectionHeading({ id, title, link, linkLabel }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <h2 id={id} className="text-lg font-semibold text-[#20382a]">{title}</h2>
+      <h2 id={id} className="nm-section-title">{title}</h2>
       {link && (
         <Link
           to={link}
@@ -94,9 +94,11 @@ export default function AdminOverview() {
   const { summary, recent } = dashboard;
 
   return (
-    <div className="space-y-8">
-      <header>
-        <p className="mt-3 max-w-3xl text-sm leading-6 tracking-[0.16em] text-[#9a7832]">
+    <div className="nm-page">
+      <header className="nm-page-header">
+        <p className="nm-page-eyebrow">Admin dashboard</p>
+        <h1 className="nm-page-title">Overview</h1>
+        <p className="nm-page-description">
           A live summary of civic issues, citizen submissions, active officers and published announcements.
         </p>
       </header>
@@ -122,7 +124,7 @@ export default function AdminOverview() {
       </section>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <section aria-labelledby="admin-recent-complaints" className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+        <section aria-labelledby="admin-recent-complaints" className="space-y-4 nm-card nm-card-padding">
           <SectionHeading
             id="admin-recent-complaints"
             title="Recent complaints"
@@ -155,7 +157,7 @@ export default function AdminOverview() {
           )}
         </section>
 
-        <section aria-labelledby="admin-recent-support" className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+        <section aria-labelledby="admin-recent-support" className="space-y-4 nm-card nm-card-padding">
           <SectionHeading
             id="admin-recent-support"
             title="Recent citizen submissions"
@@ -188,7 +190,7 @@ export default function AdminOverview() {
           )}
         </section>
 
-        <section aria-labelledby="admin-recent-announcements" className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+        <section aria-labelledby="admin-recent-announcements" className="space-y-4 nm-card nm-card-padding">
           <SectionHeading
             id="admin-recent-announcements"
             title="Published announcements"
@@ -211,7 +213,7 @@ export default function AdminOverview() {
           )}
         </section>
 
-        <section aria-labelledby="admin-quick-links" className="hidden sm:block space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+        <section aria-labelledby="admin-quick-links" className="hidden sm:block space-y-4 nm-card nm-card-padding">
           <SectionHeading id="admin-quick-links" title="Quick links" />
           <div className="grid gap-3 sm:grid-cols-2">
             {[

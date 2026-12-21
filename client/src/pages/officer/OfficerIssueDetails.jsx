@@ -51,8 +51,8 @@ function eventTitle(event) {
 
 function Section({ title, children, id }) {
   return (
-    <section aria-labelledby={id} className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-6">
-      <h2 id={id} className="text-lg font-semibold text-[#20382a]">{title}</h2>
+    <section aria-labelledby={id} className="space-y-4 nm-card nm-card-padding sm:p-6">
+      <h2 id={id} className="nm-section-title">{title}</h2>
       {children}
     </section>
   );
@@ -287,16 +287,16 @@ export default function OfficerIssueDetails() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="nm-page nm-page-wide">
       <Link to="/officer/issues" className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-semibold text-[#1d4933] underline decoration-[#d4ae58] underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#477454]/30">
         Back to complaints
       </Link>
 
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="nm-section-header">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Assigned civic issue #{issue.id}</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#20382a]">Complaint details</h1>
-          <p className="mt-2 text-sm text-[#68736a]">
+          <p className="nm-page-eyebrow">Assigned civic issue #{issue.id}</p>
+          <h1 className="nm-page-title">Complaint details</h1>
+          <p className="nm-page-description">
             {issue.ward.name} ({issue.ward.code}) · {issue.team.name} · {issue.department}
           </p>
         </div>
@@ -306,7 +306,7 @@ export default function OfficerIssueDetails() {
               type="button"
               onClick={handleStartWork}
               disabled={startSubmitting}
-              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#1d4933] px-4 text-sm font-semibold text-white transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40"
+              className="nm-button nm-button-primary transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40"
             >
               {startSubmitting ? 'Starting...' : 'Start work'}
             </button>
@@ -351,7 +351,7 @@ export default function OfficerIssueDetails() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold text-[#758077]">Report #{report.id} · {formatDate(report.createdAt)}</p>
-                    <h3 className="mt-1 text-base font-semibold text-[#20382a]">{report.title}</h3>
+                    <h3 className="mt-1 text-base nm-card-title">{report.title}</h3>
                   </div>
                   <StatusBadge status={report.status} />
                 </div>
@@ -451,7 +451,7 @@ export default function OfficerIssueDetails() {
               <button
                 type="submit"
                 disabled={inspectionSubmitting || !inspectionFindings.trim()}
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#1d4933] px-4 text-sm font-semibold text-white transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40"
+                className="nm-button nm-button-primary transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40"
               >
                 {inspectionSubmitting ? 'Saving...' : 'Save inspection'}
               </button>
@@ -553,7 +553,7 @@ export default function OfficerIssueDetails() {
               <button
                 type="submit"
                 disabled={actionPlanSubmitting || !actionPlanDescription.trim()}
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#1d4933] px-4 text-sm font-semibold text-white transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40"
+                className="nm-button nm-button-primary transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40"
               >
                 {actionPlanSubmitting ? 'Saving...' : 'Save action plan'}
               </button>
@@ -610,7 +610,7 @@ export default function OfficerIssueDetails() {
               <button
                 type="submit"
                 disabled={progressSubmitting || !progressMessage.trim()}
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#1d4933] px-4 text-sm font-semibold text-white transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40"
+                className="nm-button nm-button-primary transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40"
               >
                 {progressSubmitting ? 'Saving...' : 'Save update'}
               </button>
@@ -679,7 +679,7 @@ export default function OfficerIssueDetails() {
             <button
               type="submit"
               disabled={evidenceUploading || !evidencePhoto}
-              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#1d4933] px-4 text-sm font-semibold text-white transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60"
+              className="nm-button nm-button-primary transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {evidenceUploading ? 'Uploading...' : `Upload ${evidenceStage.toLowerCase()} photo`}
             </button>
@@ -739,7 +739,7 @@ export default function OfficerIssueDetails() {
               <button
                 type="submit"
                 disabled={resolutionSubmitting || !resolutionSummary.trim()}
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#1d4933] px-4 text-sm font-semibold text-white transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40"
+                className="nm-button nm-button-primary transition hover:bg-[#163b29] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40"
               >
                 {resolutionSubmitting ? 'Submitting...' : 'Submit resolution'}
               </button>

@@ -1,6 +1,10 @@
 import { db } from '../../config/database.js';
 import * as objectStorage from '../../services/objectStorage.js';
 
+// ==========================================
+// ADMIN ISSUE DATA
+// ==========================================
+
 export class AdminIssueError extends Error {
   constructor(message, status) {
     super(message);
@@ -106,6 +110,12 @@ const countReviewed = db.prepare(`
   WHERE c.civic_issue_id = ? AND a.human_review_required = 1
 `);
 
+/**
+ * Builds the aggregate AI assessment summary for a civic issue.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @returns {Object|null} Assessment summary or null when no successful assessment exists.
+ */
 function mapAssessmentSummary(issueId) {
   const latest = latestSuccessfulAssessment.get(issueId);
   if (!latest) return null;
@@ -127,6 +137,12 @@ function mapAssessmentSummary(issueId) {
   };
 }
 
+/**
+ * Maps a civic issue database row to the public Admin issue shape.
+ *
+ * @param {Object} row - Civic issue database row.
+ * @returns {Object} Public issue fields.
+ */
 function mapIssue(row) {
   return {
     id: row.id,
@@ -154,6 +170,12 @@ function escapeLike(value) {
   return value.replace(/[\\%_]/g, '\\$&');
 }
 
+/**
+ * Lists civic issues with Admin filters and pagination.
+ *
+ * @param {Object} filters - Status, department, category, ward, team, search, and pagination values.
+ * @returns {{ items: Object[], pagination: Object }} Civic issue list.
+ */
 export function listCivicIssues({ limit, offset, status, department, category, wardId, teamId, search }) {
   const conditions = [];
   const params = [];
@@ -231,6 +253,15 @@ export function listCivicIssues({ limit, offset, status, department, category, w
   };
 }
 
+/**
+ * Retrieves complete Admin issue details, including reports, evidence, progress, and history.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @param {Object} storage - Storage adapter used for signed media URLs.
+ * @returns {Promise<Object|null>} Complete issue details or null when not found.
+ *
+ * @sideeffect Creates short-lived complaint-media and repair-evidence signed URLs.
+ */
 export async function getCivicIssueReviewDetails(issueId, storage = objectStorage) {
   const issue = getCivicIssue(issueId);
   if (!issue) return null;
@@ -370,6 +401,12 @@ const findCanonicalIssue = db.prepare(`
   SELECT id, status FROM issue_chain WHERE merged_into_issue_id IS NULL LIMIT 1
 `);
 
+/**
+ * Retrieves the base Admin issue shape and its immutable assignment/work history.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @returns {Object|null} Base issue details or null when not found.
+ */
 export function getCivicIssue(issueId) {
   const row = selectIssueBase.get(issueId);
   if (!row) return null;
@@ -432,10 +469,17 @@ export function getCivicIssue(issueId) {
     JOIN users admin ON admin.id=e.admin_user_id
     WHERE e.civic_issue_id=? ORDER BY e.created_at,e.id
   `).all(issueId).map(event => ({
-    id:event.id,eventType:event.event_type,approvedDepartment:event.approved_department,
-    previousTeam:event.previous_team_id===null?null:{id:event.previous_team_id,name:event.previous_team_name},
-    team:event.team_id===null?null:{id:event.team_id,name:event.team_name},
-    admin:{id:event.admin_user_id,name:event.admin_name},createdAt:event.created_at
+    id: event.id,
+    eventType: event.event_type,
+    approvedDepartment: event.approved_department,
+    previousTeam: event.previous_team_id === null
+      ? null
+      : { id: event.previous_team_id, name: event.previous_team_name },
+    team: event.team_id === null
+      ? null
+      : { id: event.team_id, name: event.team_name },
+    admin: { id: event.admin_user_id, name: event.admin_name },
+    createdAt: event.created_at
   }));
   issue.repairEvidence = db.prepare(`
     SELECT r.id,r.stage,r.uploaded_by_officer_id,u.display_name AS officer_name,
@@ -444,20 +488,33 @@ export function getCivicIssue(issueId) {
     JOIN users u ON u.id=r.uploaded_by_officer_id
     JOIN ward_teams t ON t.id=r.team_id
     WHERE r.civic_issue_id=? ORDER BY r.created_at,r.id
-  `).all(issueId).map(row => ({ id: row.id, stage: row.stage,
+  `).all(issueId).map(row => ({
+    id: row.id,
+    stage: row.stage,
     officer: { id: row.uploaded_by_officer_id, name: row.officer_name },
-    team: { id: row.team_id, name: row.team_name }, assignmentEventId: row.assignment_event_id,
-    mimeType: row.mime_type, byteSize: row.byte_size, createdAt: row.created_at }));
+    team: { id: row.team_id, name: row.team_name },
+    assignmentEventId: row.assignment_event_id,
+    mimeType: row.mime_type,
+    byteSize: row.byte_size,
+    createdAt: row.created_at
+  }));
   issue.workHistory = db.prepare(`
     SELECT e.id,e.event_type,e.team_id,t.name AS team_name,e.assignment_event_id,
            e.officer_user_id,u.display_name AS officer_name,e.evidence_id,
            e.status_before,e.status_after,e.created_at
     FROM civic_issue_work_events e JOIN users u ON u.id=e.officer_user_id
     JOIN ward_teams t ON t.id=e.team_id WHERE e.civic_issue_id=? ORDER BY e.created_at,e.id
-  `).all(issueId).map(event => ({ id: event.id, eventType: event.event_type,
-    team: { id: event.team_id, name: event.team_name }, assignmentEventId: event.assignment_event_id,
-    officer: { id: event.officer_user_id, name: event.officer_name }, evidenceId: event.evidence_id,
-    statusBefore: event.status_before, statusAfter: event.status_after, createdAt: event.created_at }));
+  `).all(issueId).map(event => ({
+    id: event.id,
+    eventType: event.event_type,
+    team: { id: event.team_id, name: event.team_name },
+    assignmentEventId: event.assignment_event_id,
+    officer: { id: event.officer_user_id, name: event.officer_name },
+    evidenceId: event.evidence_id,
+    statusBefore: event.status_before,
+    statusAfter: event.status_after,
+    createdAt: event.created_at
+  }));
   return issue;
 }
 
@@ -477,6 +534,14 @@ const insertAssignmentEvent = db.prepare(`
   VALUES (@issueId, @eventType, @previousOfficerId, @officerId, @adminId)
 `);
 
+/**
+ * Creates the legacy individual-assignment transaction used for compatibility and unassignment.
+ *
+ * @param {'ASSIGNED'|'REASSIGNED'|'UNASSIGNED'} operation - Assignment operation.
+ * @returns {Function} SQLite transaction function.
+ *
+ * @sideeffect Updates legacy assignment fields and appends immutable assignment events.
+ */
 function assignmentTransaction(operation) {
   const transaction = db.transaction((issueId, officerId, adminId) => {
     if (!findAdmin.get(adminId)) throw new AdminIssueError('Admin authorization is required', 403);
@@ -529,14 +594,41 @@ function assignmentTransaction(operation) {
   return (issueId, officerId, adminId) => transaction.immediate(issueId, officerId, adminId);
 }
 
+/**
+ * Attempts a legacy individual assignment.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @param {number} officerId - Officer identifier.
+ * @param {number} adminId - Admin identifier.
+ * @returns {Object} Assignment result.
+ * @throws {AdminIssueError} Because new individual assignments are disabled.
+ */
 export function assignOfficer(issueId, officerId, adminId) {
   return assignmentTransaction('ASSIGNED')(issueId, officerId, adminId);
 }
 
+/**
+ * Attempts a legacy individual reassignment.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @param {number} officerId - Officer identifier.
+ * @param {number} adminId - Admin identifier.
+ * @returns {Object} Assignment result.
+ * @throws {AdminIssueError} Because individual reassignment is disabled.
+ */
 export function reassignOfficer(issueId, officerId, adminId) {
   return assignmentTransaction('REASSIGNED')(issueId, officerId, adminId);
 }
 
+/**
+ * Removes a legacy individual assignment and appends immutable history.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @param {number} adminId - Admin identifier.
+ * @returns {Object} Unassignment result.
+ *
+ * @sideeffect Clears the legacy assignment field and writes an assignment event.
+ */
 export function unassignOfficer(issueId, adminId) {
   return assignmentTransaction('UNASSIGNED')(issueId, null, adminId);
 }

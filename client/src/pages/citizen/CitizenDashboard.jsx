@@ -63,13 +63,12 @@ export default function CitizenDashboard() {
   }, [retry, user?.id]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="nm-page nm-page-narrow">
       <section className="relative isolate overflow-hidden rounded-3xl bg-[#1d4933] px-6 py-8 text-white shadow-sm sm:px-9 sm:py-10">
         <div aria-hidden="true" className="absolute -right-12 -top-20 -z-10 h-64 w-64 rounded-full border border-white/10 sm:h-80 sm:w-80" />
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
           <div className="max-w-2xl">
-           <h1 className="mt-2 text-3xl tracking-tight sm:text-4xl">
-            <h1 className="mt-2 text-3xl tracking-tight sm:text-4xl">
+          <h1 className="nm-page-title nm-page-title-inverse mt-2">
           <span className="font-normal font-serif text-[#e2c77f]-500">
             Welcome
           </span>
@@ -77,8 +76,7 @@ export default function CitizenDashboard() {
           <span className="font-semibold">
             {user?.name ?? "Citizen"}
           </span>
-        </h1>
-           </h1>
+          </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/75">Follow the issues you have reported and monitor the progress .</p>
           </div>
           <Link to="/citizen/complaints/new" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-[#e2c77f] px-5 text-sm font-bold text-[#213c2a] shadow-sm transition hover:bg-[#efd995] focus:outline-none focus:ring-4 focus:ring-white/30">Report an issue</Link>
@@ -87,7 +85,7 @@ export default function CitizenDashboard() {
 
       <section aria-label="Complaint totals" className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-[#20382a]">Your complaint activity</h2>
+          <h2 className="nm-section-title">Your complaint activity</h2>
         </div>
         {summaryLoading ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-label="Loading complaint totals">
@@ -114,7 +112,7 @@ export default function CitizenDashboard() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">activity</p>
-            <h2 id="recent-complaints-heading" className="mt-2 text-2xl font-semibold text-[#20382a]">Recent complaints</h2>
+            <h2 id="recent-complaints-heading" className="mt-2 text-2xl nm-card-title">Recent complaints</h2>
           </div>
         </div>
         {complaintsLoading ? <LoadingState>Loading your recent complaints...</LoadingState> : complaintsError ? (

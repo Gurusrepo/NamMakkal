@@ -1,6 +1,10 @@
 import { db } from '../../config/database.js';
 import { redactPersonalDetails, assessDuplicatePair } from '../../services/geminiProvider.js';
 
+// ==========================================
+// DUPLICATE DETECTION CONFIGURATION
+// ==========================================
+
 export const DUPLICATE_CONFIG = Object.freeze({
   maxDistanceMeters: 100, maxTimeDifferenceDays: 30, maxRecentComplaints: 500,
   maxSuggestionsPerComplaint: 20,
@@ -13,11 +17,30 @@ export const DUPLICATE_CONFIG = Object.freeze({
 export class DuplicateError extends Error {
   constructor(message, status=409) { super(message); this.status=status; this.expose=status>=400&&status<600; }
 }
+
+// ==========================================
+// DETERMINISTIC CANDIDATE GENERATION
+// ==========================================
+
+/**
+ * Calculates the great-circle distance between two coordinates.
+ *
+ * @param {{ latitude: number, longitude: number }} a - First coordinate.
+ * @param {{ latitude: number, longitude: number }} b - Second coordinate.
+ * @returns {number} Distance in meters.
+ */
 const haversine = (a,b) => {
   const rad = (n) => n * Math.PI / 180, dLat=rad(b.latitude-a.latitude), dLon=rad(b.longitude-a.longitude);
   const h=Math.sin(dLat/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dLon/2)**2;
   return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1-h));
 };
+
+/**
+ * Summarizes latest successful category assessments for a civic issue.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @returns {Object} Category consistency summary.
+ */
 function categorySummary(issueId) {
   const rows=db.prepare(`WITH latest_success AS (
     SELECT a.complaint_id,a.category FROM complaint_ai_assessments a
@@ -30,6 +53,13 @@ function categorySummary(issueId) {
   const confidence=rows[0].count/total;
   return {status:rows.length===1?'CONSISTENT':confidence>=0.7?'DOMINANT':'MIXED', categories:rows.map(r=>({category:r.category,count:r.count})), dominant:confidence>=0.7?rows[0].category:null, confidence};
 }
+
+/**
+ * Resolves the active root of a civic issue merge chain.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @returns {Object|null} Active root row.
+ */
 function activeRoot(issueId) {
   return db.prepare(`WITH RECURSIVE chain(id,status,merged_into_issue_id,path,cycle) AS (
     SELECT id,status,merged_into_issue_id,printf('/%d/',id),0 FROM civic_issues WHERE id=?
@@ -37,6 +67,15 @@ function activeRoot(issueId) {
     FROM civic_issues n JOIN chain ON n.id=chain.merged_into_issue_id WHERE chain.cycle=0
   ) SELECT id,status,merged_into_issue_id,cycle FROM chain ORDER BY length(path) DESC LIMIT 1`).get(issueId);
 }
+
+/**
+ * Generates deterministic duplicate suggestions for a newly submitted complaint.
+ *
+ * @param {number} complaintId - Complaint identifier.
+ * @returns {number} Number of new suggestions inserted.
+ *
+ * @sideeffect Writes duplicate suggestions to SQLite.
+ */
 export function generateCandidatesForComplaint(complaintId) {
   const complaint=db.prepare(`SELECT c.id,c.civic_issue_id,c.latitude,c.longitude,c.created_at FROM complaints c WHERE c.id=?`).get(complaintId);
   if(!complaint) return 0;
@@ -81,11 +120,25 @@ export function generateCandidatesForComplaint(complaintId) {
     created+=insert.run(pair.a,pair.b,pair.score,JSON.stringify(pair.signals)).changes;
   return created;
 }
+
+/**
+ * Lists duplicate candidates with category summaries and pagination.
+ *
+ * @param {{ limit: number, offset: number, status?: string }} filters - List filters.
+ * @returns {{ items: Object[], pagination: Object }} Duplicate candidate list.
+ *
+ * @sideeffect Marks stale pending suggestions before listing.
+ */
 export function listDuplicateCandidates({limit,offset,status='PENDING'}) {
   if(status==='PENDING') {
     const pending=db.prepare("SELECT id,issue_a_id,issue_b_id FROM civic_issue_duplicate_suggestions WHERE status='PENDING'").all();
     for(const row of pending) markStaleIfInvalid(row);
   }
+
+  // ==========================================
+  // ADMIN DUPLICATE REVIEW
+  // ==========================================
+
   const rows=db.prepare(`SELECT * FROM civic_issue_duplicate_suggestions WHERE status=? ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?`).all(status,limit+1,offset);
   const hasMore=rows.length>limit;
   const items=rows.slice(0,limit).map(row=>{
@@ -99,6 +152,16 @@ export function listDuplicateCandidates({limit,offset,status='PENDING'}) {
 }
 const adminExists=id=>db.prepare("SELECT 1 FROM users WHERE id=? AND role='ADMIN'").get(id);
 const activeDuplicateAssessments = new Set();
+
+/**
+ * Requests an AI assessment for a pending duplicate suggestion.
+ *
+ * @param {number} id - Duplicate suggestion identifier.
+ * @param {number} adminId - Admin identifier.
+ * @returns {Promise<Object>} AI assessment result.
+ *
+ * @sideeffect Updates the suggestion with AI assessment fields.
+ */
 export async function assessDuplicate(id,adminId) {
   if(!adminExists(adminId)) throw new DuplicateError('Admin authorization is required',403);
   const row=db.prepare("SELECT * FROM civic_issue_duplicate_suggestions WHERE id=? AND status='PENDING'").get(id);
@@ -120,6 +183,15 @@ export async function assessDuplicate(id,adminId) {
   return {id,status:'PENDING',aiAssessment:result};
   } finally { activeDuplicateAssessments.delete(String(id)); }
 }
+
+/**
+ * Marks a pending suggestion stale when its issue chain is no longer valid.
+ *
+ * @param {Object} row - Duplicate suggestion row.
+ * @returns {boolean} Whether the suggestion was marked stale.
+ *
+ * @sideeffect Updates the suggestion status in SQLite.
+ */
 function markStaleIfInvalid(row) {
   const a=activeRoot(row.issue_a_id),b=activeRoot(row.issue_b_id);
   if(!a||!b||a.cycle||b.cycle||a.status==='MERGED'||b.status==='MERGED'||a.id!==row.issue_a_id||b.id!==row.issue_b_id){
@@ -138,6 +210,17 @@ const reviewReject=db.transaction((id,reason,adminId)=>{
   return {id,status:'REJECTED'};
 });
 const rejectDuplicateTx=reviewReject.immediate.bind(reviewReject);
+
+/**
+ * Rejects a pending duplicate suggestion.
+ *
+ * @param {number} id - Duplicate suggestion identifier.
+ * @param {string} reason - Admin rejection reason.
+ * @param {number} adminId - Admin identifier.
+ * @returns {Object} Rejection result.
+ *
+ * @sideeffect Writes the rejection and reviewer identity.
+ */
 export function rejectDuplicate(...args) { const result=rejectDuplicateTx(...args); if(result.stale) throw new DuplicateError('Suggestion is stale'); return result; }
 const approveTx=db.transaction((id,canonicalId,adminId)=>{
   if(!adminExists(adminId)) throw new DuplicateError('Admin authorization is required',403);
@@ -170,8 +253,27 @@ const approveTx=db.transaction((id,canonicalId,adminId)=>{
   return {suggestionId:id,sourceIssueId:sourceId,canonicalIssueId:canonicalId,status:'APPROVED'};
 });
 const approveDuplicateTx=approveTx.immediate.bind(approveTx);
+
+/**
+ * Approves a duplicate suggestion and merges the source issue into the canonical issue.
+ *
+ * @param {number} id - Duplicate suggestion identifier.
+ * @param {number} canonicalId - Canonical issue identifier.
+ * @param {number} adminId - Admin identifier.
+ * @returns {Object} Approval result.
+ *
+ * @sideeffect Updates complaints, civic issues, suggestion status, and grouping audit data.
+ */
 export function approveDuplicate(...args) { const result=approveDuplicateTx(...args); if(result.stale) throw new DuplicateError('Suggestion is stale'); return result; }
 
+/**
+ * Marks pending suggestions stale when an issue is changed or grouped.
+ *
+ * @param {number} issueId - Civic issue identifier.
+ * @returns {void}
+ *
+ * @sideeffect Updates stale suggestion statuses.
+ */
 export function markStaleSuggestionsForIssue(issueId) {
   const rows=db.prepare("SELECT id,issue_a_id,issue_b_id FROM civic_issue_duplicate_suggestions WHERE status='PENDING' AND (issue_a_id=? OR issue_b_id=?)").all(issueId,issueId);
   for(const row of rows) markStaleIfInvalid(row);

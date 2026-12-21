@@ -11,6 +11,14 @@ const findUser = db.prepare(`SELECT id, display_name AS name, email, role, creat
   account_status AS accountStatus,
   session_version AS sessionVersion FROM users WHERE id = ?`);
 
+/**
+ * Authenticates the HTTP-only session cookie and attaches the current user to the request.
+ *
+ * @param {import('express').Request} req - Express request.
+ * @param {import('express').Response} res - Express response.
+ * @param {import('express').NextFunction} next - Express next function.
+ * @returns {void}
+ */
 export function authenticate(req, res, next) {
   const token = req.cookies?.civicpulse_token;
   if (!token) return res.status(401).json({ error: 'Authentication required' });

@@ -2,6 +2,10 @@ import { db } from '../../config/database.js';
 import { createReadUrl, deleteObject, uploadComplaintImage } from '../../services/objectStorage.js';
 import { generateCandidatesForComplaint } from '../admin/duplicate.service.js';
 
+// ==========================================
+// DATABASE STATEMENTS
+// ==========================================
+
 const insertCivicIssue = db.prepare('INSERT INTO civic_issues DEFAULT VALUES');
 const insertComplaint = db.prepare(`
   INSERT INTO complaints (user_id, civic_issue_id, title, description, address, latitude, longitude, location_accuracy_meters)
@@ -28,6 +32,19 @@ const findMediaById = db.prepare(`
   SELECT id, media_type, mime_type, byte_size, created_at
   FROM complaint_media WHERE id = ?
 `);
+
+// ==========================================
+// COMPLAINT CREATION
+// ==========================================
+
+/**
+ * Writes the civic issue, complaint, media, and pending assessment in one transaction.
+ *
+ * @param {Object} data - Complaint, file, and uploaded object-key data.
+ * @returns {{ complaint: Object, media: Object }} Created database rows.
+ *
+ * @sideeffect Writes complaint records to SQLite.
+ */
 export const createComplaintTransaction = db.transaction((data) => {
   const civicIssueId = Number(insertCivicIssue.run().lastInsertRowid);
   const result = insertComplaint.run({
@@ -54,6 +71,13 @@ export const createComplaintTransaction = db.transaction((data) => {
     media: findMediaById.get(Number(mediaResult.lastInsertRowid))
   };
 });
+
+/**
+ * Maps a database complaint row to the public API shape.
+ *
+ * @param {Object} row - Complaint database row.
+ * @returns {Object} Public complaint fields.
+ */
 function mapComplaint(row) {
   return {
     id: row.id,
@@ -72,6 +96,12 @@ function mapComplaint(row) {
   };
 }
 
+/**
+ * Maps a database media row to the public API shape.
+ *
+ * @param {Object} row - Complaint media database row.
+ * @returns {Object} Public media metadata.
+ */
 function mapMedia(row) {
   return {
     id: row.id,
@@ -82,6 +112,17 @@ function mapMedia(row) {
   };
 }
 
+/**
+ * Creates a complaint and its media record, then starts duplicate-candidate generation.
+ *
+ * @param {number} userId - Authenticated citizen identifier.
+ * @param {Object} fields - Validated complaint fields.
+ * @param {Object} file - Verified uploaded complaint image.
+ * @returns {Promise<Object>} The created complaint and media metadata.
+ * @throws {Error} If upload or database creation fails.
+ *
+ * @sideeffect Uploads an image to Supabase and writes complaint records to SQLite.
+ */
 export async function createComplaint(userId, fields, file) {
   let objectKey;
   try {
@@ -115,6 +156,17 @@ export async function createComplaint(userId, fields, file) {
   }
 }
 
+// ==========================================
+// COMPLAINT READS
+// ==========================================
+
+/**
+ * Lists complaints owned by a citizen with pagination.
+ *
+ * @param {number} userId - Authenticated citizen identifier.
+ * @param {{ limit: number, offset: number }} pagination - Pagination values.
+ * @returns {{ items: Object[], pagination: Object }} Complaint list and pagination metadata.
+ */
 export function listComplaints(userId, { limit, offset }) {
   const rows = db.prepare(`
     SELECT c.id, c.title, c.description, c.address, c.latitude, c.longitude, c.location_accuracy_meters,
@@ -139,6 +191,12 @@ export function listComplaints(userId, { limit, offset }) {
   };
 }
 
+/**
+ * Calculates complaint status totals for a citizen.
+ *
+ * @param {number} userId - Authenticated citizen identifier.
+ * @returns {{ total: number, open: number, inProgress: number, resolved: number }} Status totals.
+ */
 export function getComplaintSummary(userId) {
   const row = db.prepare(`
     SELECT COUNT(*) AS total,
@@ -157,6 +215,15 @@ export function getComplaintSummary(userId) {
   };
 }
 
+/**
+ * Retrieves one owned complaint and creates signed URLs for its media.
+ *
+ * @param {number} userId - Authenticated citizen identifier.
+ * @param {number} complaintId - Complaint identifier.
+ * @returns {Promise<Object|null>} Complaint details, or null when it is not owned by the citizen.
+ *
+ * @sideeffect Creates short-lived Supabase signed URLs.
+ */
 export async function getComplaint(userId, complaintId) {
   const row = findOwnedComplaint.get(complaintId, userId);
   if (!row) return null;
@@ -171,6 +238,13 @@ export async function getComplaint(userId, complaintId) {
   return { ...mapComplaint(row), media };
 }
 
+/**
+ * Builds the citizen-visible timeline for one owned complaint.
+ *
+ * @param {number} userId - Authenticated citizen identifier.
+ * @param {number} complaintId - Complaint identifier.
+ * @returns {{ items: Object[] }|null} Timeline events, or null when the complaint is not owned.
+ */
 export function getComplaintTimeline(userId, complaintId) {
   const complaint = db.prepare(`SELECT id,civic_issue_id,created_at
     FROM complaints WHERE id=? AND user_id=?`).get(complaintId, userId);

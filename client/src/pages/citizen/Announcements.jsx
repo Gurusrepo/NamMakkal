@@ -53,11 +53,12 @@ export default function Announcements() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <p className="mt-5 text-xl font-semibold uppercase tracking-[0.16em] text-[#9a7832]">From your community</p>
-        <p className="mt-2 text-sm text-[#68736a]">News and notices from your local civil team.</p>
-      </div>
+    <div className="nm-page nm-page-narrow">
+      <header className="nm-page-header">
+        <p className="nm-page-eyebrow">From your community</p>
+        <h1 className="nm-page-title">Announcements</h1>
+        <p className="nm-page-description">News and notices from your local civic team.</p>
+      </header>
       {error && items.length === 0 ? (
         <ErrorState onRetry={retryPage}>{error}</ErrorState>
       ) : isLoading && items.length === 0 ? (
@@ -69,9 +70,9 @@ export default function Announcements() {
           {error && <ErrorState onRetry={retryPage}>We could not load more announcements. {error}</ErrorState>}
           <div className="grid gap-4 lg:grid-cols-2">
             {items.map((announcement) => (
-              <article key={announcement.id} className="flex flex-col rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm">
+              <article key={announcement.id} className="flex flex-col nm-card nm-card-padding">
                 <p className="text-xs font-medium text-[#758077]">Published {formatDate(announcement.publishedAt)}</p>
-                <h2 className="mt-2 text-xl font-semibold text-[#20382a]">{announcement.title}</h2>
+                <h2 className="mt-2 nm-section-title">{announcement.title}</h2>
                 <p className="mt-2 line-clamp-4 flex-1 whitespace-pre-wrap text-sm leading-6 text-[#68736a]">{announcement.description}</p>
                 <Link to={`/citizen/announcements/${announcement.id}`} className="mt-4 inline-flex min-h-10 items-center text-sm font-semibold text-[#1d4933] underline decoration-[#d4ae58] underline-offset-4">View announcement</Link>
               </article>

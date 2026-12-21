@@ -151,9 +151,9 @@ export default function HelpSupport() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="nm-page nm-page-wide">
       <header>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#20382a]">
+        <h1 className="nm-page-title">
           {t('help.title')}
         </h1>
       </header>
@@ -169,7 +169,7 @@ export default function HelpSupport() {
 
 
           <h2 id="about-heading"
-            className="mt-1 text-xs font-semibold text-[#20382a]">
+            className="mt-1 text-xs nm-card-title">
             NamMakkal helps citizens report local issues and follow their
             progress. It brings complaint submission, updates, and
             communication together in one place.
@@ -194,7 +194,7 @@ export default function HelpSupport() {
 
       <section
         aria-labelledby="report-help-heading"
-        className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-7"
+        className="space-y-4 nm-card nm-card-padding sm:p-7"
       >
         <div>
           <h2
@@ -214,7 +214,7 @@ export default function HelpSupport() {
               <h3 className="text-sm font-semibold text-[#34483a]">
                 {t(titleKey)}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-[#68736a]">
+              <p className="nm-page-description">
                 {t(textKey)}
               </p>
             </li>
@@ -231,7 +231,7 @@ export default function HelpSupport() {
 
       <section
         aria-labelledby="tracking-help-heading"
-        className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-7"
+        className="space-y-4 nm-card nm-card-padding sm:p-7"
       >
         <div>
           <h2
@@ -259,7 +259,7 @@ export default function HelpSupport() {
               key={statusKey}
               className="rounded-xl border border-[#edf0e9] p-4"
             >
-              <h3 className="text-sm font-semibold text-[#20382a]">
+              <h3 className="text-sm nm-card-title">
                 {t(statusKey)}
               </h3>
               <p className="mt-1 text-sm leading-6 text-[#68736a]">
@@ -278,23 +278,23 @@ export default function HelpSupport() {
         aria-labelledby="location-photo-heading"
         className="grid gap-4 md:grid-cols-2"
       >
-        <article className="rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-6">
+        <article className="nm-card nm-card-padding">
           <h2
             id="location-photo-heading"
-            className="text-lg font-semibold text-[#20382a]"
+            className="nm-section-title"
           >
             {t('help.photoTitle')}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-[#68736a]">
+          <p className="nm-page-description">
             {t('help.photoText')}
           </p>
         </article>
 
-        <article className="rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="text-lg font-semibold text-[#20382a]">
+        <article className="nm-card nm-card-padding">
+          <h2 className="nm-section-title">
             {t('help.locationTitle')}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-[#68736a]">
+          <p className="nm-page-description">
             {t('help.locationText')}
           </p>
         </article>
@@ -302,7 +302,7 @@ export default function HelpSupport() {
 
       <section
         aria-labelledby="verification-help-heading"
-        className="rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-7"
+        className="nm-card nm-card-padding sm:p-7"
       >
         <h2
           id="verification-help-heading"
@@ -329,9 +329,9 @@ export default function HelpSupport() {
           {faqs.map(([questionKey, answerKey]) => (
             <details
               key={questionKey}
-              className="group rounded-xl border border-[#e5e2d5] bg-white p-4 shadow-sm"
+              className="group nm-card nm-card-padding shadow-sm"
             >
-              <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold text-[#20382a] marker:text-[#1d4933] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40">
+              <summary className="min-h-11 cursor-pointer py-2 text-sm nm-card-title marker:text-[#1d4933] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40">
                 {t(questionKey)}
               </summary>
               <p className="pb-2 pt-1 text-sm leading-6 text-[#68736a]">
@@ -373,7 +373,7 @@ export default function HelpSupport() {
 
               <h2
                 id="feedback-heading"
-                className="mt-1 text-xl font-semibold text-[#20382a]"
+                className="mt-1 nm-section-title"
               >
                 {t('help.feedbackTitle')}
               </h2>
@@ -402,7 +402,7 @@ export default function HelpSupport() {
                 </svg>
               </span>
               <div>
-                <h3 className="text-sm font-semibold text-[#20382a]">
+                <h3 className="text-sm nm-card-title">
                   Report a problem
                 </h3>
                 <p className="mt-1 text-xs leading-5 text-[#68736a]">
@@ -429,7 +429,7 @@ export default function HelpSupport() {
                 </svg>
               </span>
               <div>
-                <h3 className="text-sm font-semibold text-[#20382a]">
+                <h3 className="text-sm nm-card-title">
                   Suggest an improvement
                 </h3>
                 <p className="mt-1 text-xs leading-5 text-[#68736a]">
@@ -496,7 +496,7 @@ function InfoCard({ title, description }) {
   return (
     <div className="rounded-xl bg-[#f7f8f5] p-4">
       <h3 className="text-sm font-semibold text-[#34483a]">{title}</h3>
-      <p className="mt-2 text-sm leading-6 text-[#68736a]">
+      <p className="nm-page-description">
         {description}
       </p>
     </div>
@@ -526,11 +526,11 @@ function FeedbackForm({
     <form
       onSubmit={(event) => onSubmit(event, kind)}
       aria-busy={isSubmitting}
-      className="flex flex-col gap-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-7"
+      className="flex flex-col gap-4 nm-card nm-card-padding sm:p-7"
     >
       <div className="border-b border-[#edf0e9] pb-4">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-lg font-semibold text-[#20382a]">
+          <h3 className="nm-section-title">
             {title}
           </h3>
 
@@ -543,7 +543,7 @@ function FeedbackForm({
           </span>
         </div>
 
-        <p className="mt-2 text-sm leading-6 text-[#68736a]">
+        <p className="nm-page-description">
           {description}
         </p>
       </div>

@@ -5,7 +5,6 @@ import { getApiErrorMessage } from '../api/errors.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useDismissableLayer } from '../context/DismissableLayerContext.jsx';
 import nammakkalLogo from '../assets/nammakkal-logo.png';
-import nammakkalLogogreen from '../assets/nammakkal-logo-green.png'
 
 function NavigationLinks({ onNavigate, isMobile }) {
   const linkClass = ({ isActive }) => [
@@ -144,7 +143,7 @@ export default function OfficerLayout() {
           </button>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+        <main className="nm-dashboard-main">
           <Outlet />
         </main>
       </div>

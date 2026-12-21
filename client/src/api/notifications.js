@@ -1,19 +1,17 @@
-import apiClient from './client.js';
-
-const body = (request) => request.then(({ data }) => data);
+import { get, patch } from './client.js';
 
 export function listNotifications(params = {}) {
-  return body(apiClient.get('/notifications', { params }));
+  return get('/notifications', params);
 }
 
 export function getUnreadNotificationCount() {
-  return body(apiClient.get('/notifications/unread-count'));
+  return get('/notifications/unread-count');
 }
 
 export function markNotificationRead(id) {
-  return body(apiClient.patch(`/notifications/${id}/read`));
+  return patch(`/notifications/${id}/read`);
 }
 
 export function markAllNotificationsRead() {
-  return body(apiClient.patch('/notifications/read-all'));
+  return patch('/notifications/read-all');
 }

@@ -53,6 +53,12 @@ function listOfficerTeams(officerId) {
   }));
 }
 
+/**
+ * Lists officers with status, team, and search filters.
+ *
+ * @param {Object} filters - Pagination and filter values.
+ * @returns {{ items: Object[], pagination: Object }} Officer list.
+ */
 export function listOfficers({ limit, offset, status, teamId, search }) {
   const conditions = ["u.role='OFFICER'", 'u.deleted_at IS NULL'];
   const params = [];
@@ -88,6 +94,12 @@ export function listOfficers({ limit, offset, status, teamId, search }) {
   };
 }
 
+/**
+ * Retrieves an officer and account-history records.
+ *
+ * @param {number} officerId - Officer identifier.
+ * @returns {Object|null} Officer details or null.
+ */
 export function getOfficer(officerId) {
   const row = db.prepare(`SELECT id,display_name,email,employee_id,account_status,email_verified,created_at,updated_at
     FROM users WHERE id=? AND role='OFFICER' AND deleted_at IS NULL`).get(officerId);
@@ -171,6 +183,16 @@ async function deliverRegistrationInvitation(officerId, sender) {
   }
 }
 
+/**
+ * Creates an officer account, team memberships, and account audit event.
+ *
+ * @param {Object} input - Officer and team assignment fields.
+ * @param {number} adminId - Acting Admin identifier.
+ * @param {Function} sender - Verification email sender.
+ * @returns {Promise<Object>} Created officer details.
+ *
+ * @sideeffect Writes the officer account and sends a verification email.
+ */
 export async function createOfficer(input, adminId, sender = sendVerificationCode) {
   const passwordHash = await bcrypt.hash(input.password, 12);
   let officerId;
@@ -185,6 +207,16 @@ export async function createOfficer(input, adminId, sender = sendVerificationCod
   return { officer: getOfficer(officerId) };
 }
 
+/**
+ * Resends an officer registration invitation.
+ *
+ * @param {number} officerId - Officer identifier.
+ * @param {number} adminId - Acting Admin identifier.
+ * @param {Function} sender - Verification email sender.
+ * @returns {Promise<Object>} Invitation delivery result.
+ *
+ * @sideeffect Sends a verification email.
+ */
 export async function resendOfficerInvitation(officerId, adminId, sender = sendVerificationCode) {
   requireAdmin(adminId);
   const officer = db.prepare(`SELECT id,account_status,email_verified,deleted_at FROM users
@@ -226,10 +258,29 @@ const updateOfficerStatusTransaction = db.transaction((officerId, status, adminI
   return getOfficer(officerId);
 });
 
+/**
+ * Updates an officer account status and appends immutable account history.
+ *
+ * @param {number} officerId - Officer identifier.
+ * @param {string} status - New account status.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Updated officer.
+ *
+ * @sideeffect Updates account status and writes an account event.
+ */
 export function updateOfficerStatus(officerId, status, adminId) {
   return updateOfficerStatusTransaction.immediate(officerId, status, adminId);
 }
 
+/**
+ * Archives an officer account after active team assignments are cleared.
+ *
+ * @param {number} officerId - Officer identifier.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Archived officer.
+ *
+ * @sideeffect Updates account status and audit fields.
+ */
 export function deleteOfficer(officerId, adminId) {
   const deleteTransaction = db.transaction(() => {
     requireAdmin(adminId);

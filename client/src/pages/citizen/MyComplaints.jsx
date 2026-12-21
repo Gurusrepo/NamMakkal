@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { listComplaints } from '../../api/complaints.js';
 import { EmptyState, ErrorState, Skeleton } from '../../components/AsyncState.jsx';
 import ComplaintCard from '../../components/citizen/ComplaintCard.jsx';
@@ -52,19 +51,18 @@ export default function MyComplaints() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xl font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Your Complaints</p>
-
-        </div>
-      </div>
+    <div className="nm-page nm-page-narrow">
+      <header className="nm-page-header">
+        <p className="nm-page-eyebrow">Your complaints</p>
+        <h1 className="nm-page-title">My complaints</h1>
+        <p className="nm-page-description">Track the civic issues you have reported and follow their progress.</p>
+      </header>
 
       {error && complaints.length === 0 ? (
         <ErrorState onRetry={retryPage}>We could not load your complaints. {error.message}</ErrorState>
       ) : isLoading && complaints.length === 0 ? (
         <div className="grid gap-4 lg:grid-cols-2" aria-label="Loading complaints">
-          {[0, 1, 2, 3].map((item) => <div key={item} className="rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm"><Skeleton className="h-4 w-3/5" /><Skeleton className="mt-3 h-5 w-4/5" /><Skeleton className="mt-4 h-3 w-full" /><Skeleton className="mt-2 h-3 w-2/3" /></div>)}
+          {[0, 1, 2, 3].map((item) => <div key={item} className="nm-card nm-card-padding"><Skeleton className="h-4 w-3/5" /><Skeleton className="mt-3 h-5 w-4/5" /><Skeleton className="mt-4 h-3 w-full" /><Skeleton className="mt-2 h-3 w-2/3" /></div>)}
         </div>
       ) : complaints.length === 0 ? (
         <EmptyState>You have not submitted any complaints yet. Start with a clear description and a photo of the issue.</EmptyState>

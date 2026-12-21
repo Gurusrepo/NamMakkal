@@ -26,9 +26,9 @@ function InfoField({ label, children }) {
 
 function AssessmentPanel({ assessment, isLoading, error, onRefresh }) {
   return (
-    <section aria-labelledby="assessment-heading" className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-6">
+    <section aria-labelledby="assessment-heading" className="space-y-4 nm-card nm-card-padding">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Automated review</p><h2 id="assessment-heading" className="mt-1 text-xl font-semibold text-[#20382a]">AI assessment</h2></div>
+        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Automated review</p><h2 id="assessment-heading" className="mt-1 nm-section-title">AI assessment</h2></div>
         <button
           type="button"
           onClick={onRefresh}
@@ -98,7 +98,7 @@ function ResolutionPanel({ complaintId, issueStatus, resolution, isLoading, erro
   }
 
   return (
-    <section aria-labelledby="resolution-heading" className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-6">
+    <section aria-labelledby="resolution-heading" className="space-y-4 nm-card nm-card-padding">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Work progress</p></div>
         {issueStatus === 'RESOLVED' && <button type="button" onClick={onRefresh} disabled={isLoading} className="min-h-10 rounded-lg border border-[#cfd8ce] px-3 text-sm font-semibold text-[#1d4933] hover:bg-[#f7faf5] focus:outline-none focus:ring-2 focus:ring-[#477454]/30 disabled:opacity-60">{isLoading ? 'Loading...' : 'Refresh resolution'}</button>}
@@ -133,7 +133,7 @@ function ResolutionPanel({ complaintId, issueStatus, resolution, isLoading, erro
               </fieldset>
               {decision === 'DISPUTE' && <div><label htmlFor="verification-reason" className="mb-2 block text-sm font-medium text-[#34483a]">Reason for dispute</label><textarea id="verification-reason" required minLength={1} maxLength={2000} rows={4} value={reason} onChange={(event) => setReason(event.target.value)} className="w-full rounded-xl border border-[#d9ded5] px-4 py-3 text-sm leading-6 outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10" placeholder="Describe what remains unresolved." /><p className="mt-1 text-right text-xs text-[#758077]">{reason.length}/2000</p></div>}
               {submitError && <p role="alert" className="rounded-xl border border-[#e9c9c2] bg-[#fff5f2] px-4 py-3 text-sm text-[#8b3c2d]">{submitError}</p>}
-              <button type="submit" disabled={isSubmitting} className="min-h-11 rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white transition hover:bg-[#163b29] focus:outline-none focus:ring-4 focus:ring-[#477454]/25 disabled:cursor-wait disabled:opacity-60">{isSubmitting ? 'Sending response...' : 'Send response'}</button>
+              <button type="submit" disabled={isSubmitting} className="nm-button nm-button-primary transition hover:bg-[#163b29] focus:outline-none focus:ring-4 focus:ring-[#477454]/25 disabled:cursor-wait disabled:opacity-60">{isSubmitting ? 'Sending response...' : 'Send response'}</button>
             </form>
           )}
         </div>
@@ -263,8 +263,8 @@ export default function ComplaintDetails() {
   }
 
   if (isLoading) return (
-    <div className="mx-auto max-w-3xl space-y-4" aria-label="Loading complaint details">
-      <div className="rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-6">
+    <div className="nm-page nm-page-narrow" aria-label="Loading complaint details">
+      <div className="nm-card nm-card-padding">
         <Skeleton className="h-3 w-28" /><Skeleton className="mt-3 h-8 w-3/4" /><Skeleton className="mt-4 h-4 w-full" /><Skeleton className="mt-2 h-4 w-5/6" />
         <div className="mt-6 grid grid-cols-2 gap-3"><Skeleton className="h-20" /><Skeleton className="h-20" /></div>
       </div>
@@ -276,15 +276,15 @@ export default function ComplaintDetails() {
   const mapsUrl = `https://www.openstreetmap.org/?mlat=${encodeURIComponent(complaint.latitude)}&mlon=${encodeURIComponent(complaint.longitude)}#map=17/${encodeURIComponent(complaint.latitude)}/${encodeURIComponent(complaint.longitude)}`;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="nm-page nm-page-wide">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link to="/citizen/complaints" className="inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-semibold text-[#1d4933] underline decoration-[#d4ae58] underline-offset-4 focus:outline-none focus:ring-2 focus:ring-[#477454]/30">Back to complaints</Link>
         <Link to="/citizen/complaints/new" className="inline-flex min-h-10 items-center rounded-lg bg-[#1d4933] px-4 text-sm font-semibold text-white hover:bg-[#163b29] focus:outline-none focus:ring-4 focus:ring-[#477454]/25">Report another issue</Link>
       </div>
 
-      <article className="space-y-5 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-7">
+      <article className="space-y-5 nm-card nm-card-padding sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><p className="text-xs font-semibold uppercase tracking-wide text-[#758077]">Complaint #{complaint.id} · Submitted {formatDate(complaint.createdAt)}</p><h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#20382a] sm:text-3xl">{complaint.title}</h1></div>
+          <div><p className="text-xs font-semibold uppercase tracking-wide text-[#758077]">Complaint #{complaint.id} · Submitted {formatDate(complaint.createdAt)}</p><h1 className="nm-page-title">{complaint.title}</h1></div>
         </div>
         <p className="whitespace-pre-wrap text-sm leading-7 text-[#526258]">{complaint.description}</p>
         <dl className="grid gap-4 border-t border-[#edf0e9] pt-5 sm:grid-cols-3">
@@ -423,7 +423,7 @@ export default function ComplaintDetails() {
 </section>
 
 
-      <section aria-labelledby="photos-heading" className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-6">
+      <section aria-labelledby="photos-heading" className="space-y-4 nm-card nm-card-padding">
         <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Attached media</p></div>
         {Array.isArray(complaint.media) && complaint.media.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{complaint.media.map((media) => <a key={media.id} href={media.url} target="_blank" rel="noreferrer" className="overflow-hidden rounded-xl border border-[#e5e2d5] focus:outline-none focus:ring-4 focus:ring-[#477454]/20"><img src={media.url} alt={`Photo attached to complaint ${complaint.id}`} className="h-56 w-full object-cover" /><span className="block px-3 py-2 text-xs text-[#68736a]">{media.mimeType} · {Math.ceil(media.byteSize / 1024)} KB</span></a>)}</div> : <EmptyState>No complaint photo was returned.</EmptyState>}
       </section>

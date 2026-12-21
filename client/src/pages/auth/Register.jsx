@@ -15,7 +15,12 @@ const roleLandingRoutes = {
   ADMIN: '/admin'
 };
 
-// Masks the email address before displaying it on the verification screen.
+/**
+ * Masks an email address for the verification screen.
+ *
+ * @param {string} email - Email address.
+ * @returns {string} Masked email address.
+ */
 function maskEmail(email) {
   const [name, domain] = String(email || '').trim().split('@');
 
@@ -32,7 +37,12 @@ function getRetryAfterSeconds(error) {
   return Number.isFinite(value) && value > 0 ? Math.ceil(value) : 0;
 }
 
-// Returns the first field validation message for public citizen registration.
+/**
+ * Returns the first validation error for public citizen registration.
+ *
+ * @param {Object} fields - Registration form values.
+ * @returns {string} Validation message, or an empty string when valid.
+ */
 function getRegistrationError({ name, email, phoneNumber, dateOfBirth, address, password, confirmPassword }) {
   const cleanName = name.trim();
   const cleanEmail = email.trim();
@@ -90,7 +100,6 @@ function PasswordEyeIcon({ visible }) {
 }
 
 
-// Provides the branded citizen registration form and role-aware session redirects.
 export default function Register() {
   const {
     user,
@@ -131,14 +140,20 @@ export default function Register() {
     return () => window.clearTimeout(timer);
   }, [resendSeconds]);
 
-  // Sends authenticated visitors directly to the landing page for their role.
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
       navigate(roleLandingRoutes[user?.role] ?? '/', { replace: true });
     }
   }, [isAuthenticated, isLoading, navigate, user]);
 
-  // Validates and submits a public citizen registration request.
+  /**
+   * Validates and submits a citizen registration request.
+   *
+   * @param {React.FormEvent<HTMLFormElement>} event - Form submit event.
+   * @returns {Promise<void>}
+   *
+   * @sideeffect Calls the registration API and updates verification state.
+   */
   async function handleSubmit(event) {
     event.preventDefault();
     setErrorMessage('');
@@ -183,6 +198,14 @@ export default function Register() {
     }
   }
 
+  /**
+   * Completes registration email verification.
+   *
+   * @param {React.FormEvent<HTMLFormElement>} event - Form submit event.
+   * @returns {Promise<void>}
+   *
+   * @sideeffect Calls the verification API and navigates to sign-in.
+   */
   async function handleVerifyEmail(event) {
     event.preventDefault();
     setErrorMessage('');
@@ -207,6 +230,13 @@ export default function Register() {
     }
   }
 
+  /**
+   * Requests a fresh registration verification code.
+   *
+   * @returns {Promise<void>}
+   *
+   * @sideeffect Calls the resend API and updates retry timing.
+   */
   async function handleResendEmailCode() {
     setErrorMessage('');
     setIsSubmitting(true);
@@ -229,27 +259,22 @@ export default function Register() {
     }
   }
 
-  // Keeps the display name field synchronized with the form state.
   function handleNameChange(event) {
     setName(event.target.value);
   }
 
-  // Keeps the email field synchronized with the form state.
   function handleEmailChange(event) {
     setEmail(event.target.value);
   }
 
-  // Keeps the password field synchronized with the form state.
   function handlePasswordChange(event) {
     setPassword(event.target.value);
   }
 
-  // Keeps the password confirmation field synchronized with the form state.
   function handleConfirmPasswordChange(event) {
     setConfirmPassword(event.target.value);
   }
 
-  // Toggles password visibility to support easier form entry.
   function handlePasswordVisibility() {
     setShowPassword(!showPassword);
   }
@@ -294,7 +319,7 @@ export default function Register() {
         </div>
       
         {/* Main content */}
-        <div className="relative z-10 my-auto max-w-xl py-16">
+        <div className="relative z-10 max-w-xl py-16">
       
           <p className="mb-6 inline-block font-['Inter'] text-sm font-bold uppercase tracking-[0.24em] text-[#e2c77f] transition-transform duration-300 ease-in-out hover:scale-105">
             Together, We Build Better Tomorrow
@@ -313,7 +338,7 @@ export default function Register() {
         </div>
       
         {/* Footer */}
-        <div className="relative z-10 mt-auto pt-8">
+        <div className="relative z-10 mt-8 pt-8">
           <p className="text-sm text-white/55">
             By continuing, you agree to our{" "}
             <a
@@ -364,7 +389,7 @@ export default function Register() {
                   required
                   value={name}
                   onChange={handleNameChange}
-                  className="w-full rounded-xl border border-[#d9ded5] bg-white px-4 py-3 text-sm text-[#24362a] outline-none transition placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+                  className="nm-control w-full text-[#24362a] outline-none transition placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
                   placeholder="Your name"
                 />
               </div>
@@ -382,7 +407,7 @@ export default function Register() {
                   required
                   value={email}
                   onChange={handleEmailChange}
-                  className="w-full rounded-xl border border-[#d9ded5] bg-white px-4 py-3 text-sm text-[#24362a] outline-none transition placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+                  className="nm-control w-full text-[#24362a] outline-none transition placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
                   placeholder="you@example.com"
                 />
               </div>
@@ -428,7 +453,7 @@ export default function Register() {
                   required
                   value={dateOfBirth}
                   onChange={(event) => setDateOfBirth(event.target.value)}
-                  className="w-full min-h-12 rounded-xl border border-[#d9ded5] bg-white px-5 py-4 text-base text-[#24362a] outline-none transition focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+                  className="nm-control w-full text-[#24362a] outline-none transition focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
                 />
               </div>
 
@@ -445,7 +470,7 @@ export default function Register() {
                   required
                   value={address}
                   onChange={(event) => setAddress(event.target.value)}
-                  className="w-full rounded-xl border border-[#d9ded5] bg-white px-4 py-3 text-sm text-[#24362a] outline-none transition placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+                  className="nm-control w-full text-[#24362a] outline-none transition placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
                   placeholder="Street, Landmark, City, District, Pincode"
                 />
               </div>
@@ -519,7 +544,7 @@ export default function Register() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex w-full items-center justify-center rounded-xl bg-[#1d4933] px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#163b29] focus:outline-none focus:ring-4 focus:ring-[#477454]/25 disabled:cursor-not-allowed disabled:opacity-65"
+                className="nm-button nm-button-primary w-full shadow-sm transition hover:bg-[#163b29] focus:outline-none focus:ring-4 focus:ring-[#477454]/25 disabled:cursor-not-allowed disabled:opacity-65"
               >
                 {isSubmitting ? 'Creating your account...' : 'Create account'}
               </button>
@@ -527,10 +552,10 @@ export default function Register() {
           ) : (
             <section
               aria-labelledby="register-email-verification-title"
-              className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm"
+              className="space-y-4 nm-card nm-card-padding"
             >
               <div>
-                <h3 id="register-email-verification-title" className="text-lg font-semibold text-[#20382a]">
+                <h3 id="register-email-verification-title" className="nm-section-title">
                   Verify your email
                 </h3>
                 <p className="mt-1 text-sm text-[#68736a]">
@@ -560,12 +585,12 @@ export default function Register() {
                   onChange={(event) =>
                     setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 6))
                   }
-                  className="w-full rounded-xl border border-[#d9ded5] bg-white px-4 py-3 text-sm text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+                  className="nm-control w-full text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
                 />
                 <button
                   type="submit"
                   disabled={isSubmitting || verificationCode.length !== 6}
-                  className="flex min-h-11 w-full items-center justify-center rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white disabled:opacity-60"
+                  className="nm-button nm-button-primary w-full disabled:opacity-60"
                 >
                   {isSubmitting ? 'Verifying...' : 'Verify email and complete registration'}
                 </button>

@@ -28,7 +28,7 @@ export default function TermsAndConditions() {
             <img src={nammakkalLogogreen} alt="NamMakkal" className="h-12 w-auto rounded-md bg-white p-1" />
           </Link>
           <p className="mt-7 text-xs font-semibold uppercase tracking-[0.18em] text-[#e2c77f]">Legal information</p>
-          <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Terms &amp; Conditions</h1>
+          <h1 className="nm-page-title nm-page-title-inverse mt-2">Terms &amp; Conditions</h1>
           <p className="mt-3 text-sm text-white/75">Est. 2026</p>
         </header>
         <div className="px-6 py-8 sm:px-10 sm:py-10">
@@ -44,7 +44,7 @@ export default function TermsAndConditions() {
               >
                 <h2
                   id={`terms-section-${index}`}
-                  className="inline-block text-lg font-semibold text-[#20382a] transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:text-[#1d4933]"
+                  className="inline-block nm-section-title transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:text-[#1d4933]"
                 >
                   {index + 1}. {title}
                 </h2>

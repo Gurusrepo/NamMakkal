@@ -8,8 +8,8 @@ import { useAuth } from '../../context/AuthContext.jsx';
 
 function ProfileSection({ title, children }) {
   return (
-    <section className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-6">
-      <h2 className="text-lg font-semibold text-[#20382a]">{title}</h2>
+    <section className="space-y-4 nm-card nm-card-padding sm:p-6">
+      <h2 className="nm-section-title">{title}</h2>
       {children}
     </section>
   );
@@ -44,11 +44,11 @@ export default function OfficerProfile() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Officer account</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#20382a]">My profile</h1>
-        <p className="mt-2 text-sm text-[#68736a]">Your account and active ward-team details.</p>
+    <div className="nm-page nm-page-wide">
+      <header className="nm-page-header">
+        <p className="nm-page-eyebrow">Officer account</p>
+        <h1 className="nm-page-title">My profile</h1>
+        <p className="nm-page-description">Your account and active ward-team details.</p>
       </header>
 
       <ProfileSection title="Account details">
@@ -78,7 +78,7 @@ export default function OfficerProfile() {
           <ul className="grid gap-3 sm:grid-cols-2">
             {profile.teams.map((team) => (
               <li key={team.id} className="rounded-xl border border-[#ece9df] p-4">
-                <h3 className="font-semibold text-[#20382a]">{team.name}</h3>
+                <h3 className="nm-card-title">{team.name}</h3>
                 <p className="mt-1 text-sm text-[#526258]">{team.department}</p>
                 <p className="mt-2 text-xs text-[#758077]">
                   {team.ward.name} ({team.ward.code})

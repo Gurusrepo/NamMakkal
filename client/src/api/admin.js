@@ -1,10 +1,4 @@
-import apiClient from './client.js';
-
-const body = (request) => request.then(({ data }) => data);
-const get = (path, params) => body(apiClient.get(path, { params }));
-const post = (path, payload) => body(apiClient.post(path, payload));
-const patch = (path, payload) => body(apiClient.patch(path, payload));
-const remove = (path) => body(apiClient.delete(path));
+import { get, patch, post, remove } from './client.js';
 export const getAdminDashboard = () => get('/admin/dashboard');
 const issue = (id) => `/admin/civic-issues/${id}`;
 const ward = (id) => `/admin/wards/${id}`;

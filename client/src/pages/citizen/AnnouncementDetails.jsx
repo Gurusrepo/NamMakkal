@@ -34,16 +34,16 @@ export default function AnnouncementDetails() {
   }, [id, retry, user?.id]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="nm-page nm-page-narrow">
       <Link to="/citizen/announcements" className="inline-flex min-h-10 items-center text-sm font-semibold text-[#1d4933] underline underline-offset-4">Back to announcements</Link>
       {isLoading ? <LoadingState>Loading announcement...</LoadingState> : error ? (
         <ErrorState onRetry={() => setRetry((value) => value + 1)}>{error}</ErrorState>
       ) : !announcement ? (
         <EmptyState>This announcement could not be found.</EmptyState>
       ) : (
-        <article className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-8">
+        <article className="space-y-4 nm-card nm-card-padding sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Community announcement · {formatDate(announcement.publishedAt)}</p>
-          <h1 className="text-3xl font-semibold tracking-tight text-[#20382a]">{announcement.title}</h1>
+          <h1 className="nm-page-title">{announcement.title}</h1>
           <p className="whitespace-pre-wrap text-sm leading-7 text-[#526258]">{announcement.description}</p>
         </article>
       )}

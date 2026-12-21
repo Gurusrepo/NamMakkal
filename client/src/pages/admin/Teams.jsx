@@ -103,19 +103,19 @@ function TeamDetails({ teamId, onClose, onRefresh }) {
           {isLoading ? <LoadingState>Loading team members…</LoadingState> : loadError ? <ErrorState onRetry={() => setRetry((value) => value + 1)}>{loadError}</ErrorState> : (
             <>
               <section className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-[#e5e2d5] bg-white p-3"><p className="text-xs text-[#68736a]">Ward</p><p className="mt-1 text-sm font-semibold text-[#20382a]">{team.ward.name}</p></div>
-                <div className="rounded-xl border border-[#e5e2d5] bg-white p-3"><p className="text-xs text-[#68736a]">Department</p><p className="mt-1 text-sm font-semibold text-[#20382a]">{team.department}</p></div>
-                <div className="rounded-xl border border-[#e5e2d5] bg-white p-3"><p className="text-xs text-[#68736a]">Active officers</p><p className="mt-1 text-sm font-semibold text-[#20382a]">{team.activeMemberCount}</p></div>
+                <div className="rounded-xl border border-[#e5e2d5] bg-white p-3"><p className="text-xs text-[#68736a]">Ward</p><p className="mt-1 text-sm nm-card-title">{team.ward.name}</p></div>
+                <div className="rounded-xl border border-[#e5e2d5] bg-white p-3"><p className="text-xs text-[#68736a]">Department</p><p className="mt-1 text-sm nm-card-title">{team.department}</p></div>
+                <div className="rounded-xl border border-[#e5e2d5] bg-white p-3"><p className="text-xs text-[#68736a]">Active officers</p><p className="mt-1 text-sm nm-card-title">{team.activeMemberCount}</p></div>
               </section>
-              <form onSubmit={addMember} className="flex flex-col gap-2 rounded-xl border border-[#e5e2d5] bg-white p-4 sm:flex-row">
+              <form onSubmit={addMember} className="flex flex-col gap-2 nm-card nm-card-padding sm:flex-row">
                 <select aria-label="Select officer" value={officerId} onChange={(event) => setOfficerId(event.target.value)} disabled={!team.active || isSaving} className="min-h-11 flex-1 rounded-xl border border-[#d9ded5] px-3 text-sm">
                   <option value="">Add an active officer</option>{availableOfficers.map((officer) => <option key={officer.id} value={officer.id}>{officer.name} · {officer.employeeId || 'No employee ID'} · {officer.email}</option>)}
                 </select>
-                <button type="submit" disabled={!team.active || isSaving || !officerId} className="min-h-11 rounded-xl bg-[#1d4933] px-4 text-sm font-semibold text-white disabled:opacity-50">Add member</button>
+                <button type="submit" disabled={!team.active || isSaving || !officerId} className="nm-button nm-button-primary disabled:opacity-50">Add member</button>
               </form>
               {!team.active && <p className="text-sm text-[#68736a]">Activate the team before changing membership.</p>}
-              <section className="rounded-xl border border-[#e5e2d5] bg-white p-4">
-                <h3 className="font-semibold text-[#20382a]">Membership history</h3>
+              <section className="nm-card nm-card-padding">
+                <h3 className="nm-card-title">Membership history</h3>
                 {members.length === 0 ? <EmptyState>No officers have been added to this team.</EmptyState> : (
                   <ul className="mt-2 divide-y divide-[#ebe9df]">
                     {members.map((member) => (
@@ -238,28 +238,28 @@ export default function Teams() {
   }
 
   return (
-    <div className="space-y-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Staff operations</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#20382a]">Ward teams</h1>
-        <p className="mt-2 text-sm leading-6 text-[#68736a]">Manage team departments, ward assignments, and officer membership history.</p>
+    <div className="nm-page">
+      <header className="nm-page-header">
+        <p className="nm-page-eyebrow">Staff operations</p>
+        <h1 className="nm-page-title">Ward teams</h1>
+        <p className="nm-page-description">Manage team departments, ward assignments, and officer membership history.</p>
       </header>
 
-      <form onSubmit={submitCreate} className="grid gap-3 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[1fr_1.2fr_1.4fr_auto] lg:items-end">
+      <form onSubmit={submitCreate} className="grid gap-3 nm-card nm-card-padding sm:grid-cols-2 lg:grid-cols-[1fr_1.2fr_1.4fr_auto] lg:items-end">
         <label className="text-sm font-medium text-[#34483a]">Ward
-          <select required value={createForm.wardId} onChange={(event) => setCreateForm((current) => ({ ...current, wardId: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+          <select required value={createForm.wardId} onChange={(event) => setCreateForm((current) => ({ ...current, wardId: event.target.value }))} className="nm-control mt-1 w-full">
             <option value="">Select a ward</option>{activeWards.map((ward) => <option key={ward.id} value={ward.id}>{ward.code} · {ward.name}</option>)}
           </select>
         </label>
         <label className="text-sm font-medium text-[#34483a]">Team name
-          <input required maxLength={100} value={createForm.name} onChange={(event) => setCreateForm((current) => ({ ...current, name: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3" />
+          <input required maxLength={100} value={createForm.name} onChange={(event) => setCreateForm((current) => ({ ...current, name: event.target.value }))} className="nm-control mt-1 w-full" />
         </label>
         <label className="text-sm font-medium text-[#34483a]">Department
-          <select value={createForm.department} onChange={(event) => setCreateForm((current) => ({ ...current, department: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+          <select value={createForm.department} onChange={(event) => setCreateForm((current) => ({ ...current, department: event.target.value }))} className="nm-control mt-1 w-full">
             {DEPARTMENTS.map((department) => <option key={department}>{department}</option>)}
           </select>
         </label>
-        <button type="submit" disabled={isSaving || Boolean(wardsError) || activeWards.length === 0} className="min-h-11 rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white disabled:opacity-50">{isSaving ? 'Saving…' : 'Create team'}</button>
+        <button type="submit" disabled={isSaving || Boolean(wardsError) || activeWards.length === 0} className="nm-button nm-button-primary disabled:opacity-50">{isSaving ? 'Saving…' : 'Create team'}</button>
       </form>
 
       {wardsError && <ErrorState onRetry={() => setWardsRetry((value) => value + 1)}>{wardsError}</ErrorState>}
@@ -268,7 +268,7 @@ export default function Teams() {
 
       <section className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div><h2 className="text-xl font-semibold text-[#20382a]">Teams</h2><p className="mt-1 text-sm text-[#68736a]">Teams with assigned issues or active members cannot be deactivated or moved.</p></div>
+          <div><h2 className="nm-section-title">Teams</h2><p className="mt-1 text-sm text-[#68736a]">Teams with assigned issues or active members cannot be deactivated or moved.</p></div>
           <div className="flex flex-wrap items-center gap-3">
             <label className="text-sm text-[#34483a]">Ward
               <select value={wardId} onChange={(event) => setWardId(event.target.value)} className="ml-2 min-h-10 rounded-lg border border-[#d9ded5] px-2">
@@ -283,10 +283,10 @@ export default function Teams() {
         {isLoading ? <LoadingState>Loading ward teams…</LoadingState> : loadError ? <ErrorState onRetry={() => setRetry((value) => value + 1)}>{loadError}</ErrorState> : items.length === 0 ? <EmptyState>No ward teams are available for this filter.</EmptyState> : (
           <div className="grid gap-3 md:grid-cols-2">
             {items.map((team) => (
-              <article key={team.id} className="rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+              <article key={team.id} className="nm-card nm-card-padding">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold text-[#20382a]">{team.name}</h3><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${team.active ? 'bg-emerald-50 text-emerald-800' : 'bg-stone-100 text-stone-700'}`}>{team.active ? 'Active' : 'Inactive'}</span></div>
+                    <div className="flex flex-wrap items-center gap-2"><h3 className="nm-card-title">{team.name}</h3><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${team.active ? 'bg-emerald-50 text-emerald-800' : 'bg-stone-100 text-stone-700'}`}>{team.active ? 'Active' : 'Inactive'}</span></div>
                     <p className="mt-1 text-sm text-[#68736a]">{team.ward.code} · {team.ward.name}</p>
                     <p className="mt-1 text-sm text-[#34483a]">{team.department}</p>
                     <p className="mt-2 text-xs text-[#68736a]">{team.activeMemberCount} active officers</p>
@@ -311,17 +311,17 @@ export default function Teams() {
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-labelledby="edit-team-title">
           <form onSubmit={submitEdit} className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-5 shadow-2xl">
             <div className="flex items-start justify-between">
-              <div><p className="text-xs font-semibold uppercase tracking-wide text-[#9a7832]">Team settings</p><h2 id="edit-team-title" className="mt-1 text-xl font-semibold text-[#20382a]">Update ward team</h2></div>
+              <div><p className="text-xs font-semibold uppercase tracking-wide text-[#9a7832]">Team settings</p><h2 id="edit-team-title" className="mt-1 nm-section-title">Update ward team</h2></div>
               <button type="button" aria-label="Close edit team" onClick={() => setEditId(null)} className="rounded-lg p-2 hover:bg-[#f7f6ef]"><X className="h-5 w-5" aria-hidden="true" /></button>
             </div>
             <label className="block text-sm font-medium text-[#34483a]">Ward
-              <select required value={editForm.wardId} onChange={(event) => setEditForm((current) => ({ ...current, wardId: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+              <select required value={editForm.wardId} onChange={(event) => setEditForm((current) => ({ ...current, wardId: event.target.value }))} className="nm-control mt-1 w-full">
                 {wards.map((ward) => <option key={ward.id} value={ward.id}>{ward.code} · {ward.name}{ward.active ? '' : ' (Inactive)'}</option>)}
               </select>
             </label>
-            <label className="block text-sm font-medium text-[#34483a]">Team name<input required maxLength={100} value={editForm.name} onChange={(event) => setEditForm((current) => ({ ...current, name: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3" /></label>
+            <label className="block text-sm font-medium text-[#34483a]">Team name<input required maxLength={100} value={editForm.name} onChange={(event) => setEditForm((current) => ({ ...current, name: event.target.value }))} className="nm-control mt-1 w-full" /></label>
             <label className="block text-sm font-medium text-[#34483a]">Department
-              <select value={editForm.department} onChange={(event) => setEditForm((current) => ({ ...current, department: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+              <select value={editForm.department} onChange={(event) => setEditForm((current) => ({ ...current, department: event.target.value }))} className="nm-control mt-1 w-full">
                 {DEPARTMENTS.map((department) => <option key={department}>{department}</option>)}
               </select>
             </label>

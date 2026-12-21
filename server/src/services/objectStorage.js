@@ -18,6 +18,10 @@ const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, {
   }
 });
 
+// ==========================================
+// IMAGE UPLOADS
+// ==========================================
+
 export async function uploadComplaintImage(file) {
   return uploadImage(file, 'complaints');
 }
@@ -34,6 +38,14 @@ export async function uploadSupportAttachment(file) {
   return uploadImage(file, 'support-attachments');
 }
 
+/**
+ * Uploads an image to the configured Supabase bucket under the supplied object prefix.
+ *
+ * @param {{ buffer: Buffer, mimeType: string }} file - Verified image data.
+ * @param {string} prefix - Storage object prefix.
+ * @returns {Promise<string>} The newly created storage object key.
+ * @throws {Error} If the MIME type is unsupported or Supabase rejects the upload.
+ */
 async function uploadImage(file, prefix) {
   const extension = extensionsByMimeType[file.mimeType];
   if (!extension) {
@@ -54,6 +66,18 @@ async function uploadImage(file, prefix) {
   return objectKey;
 }
 
+// ==========================================
+// SIGNED READ URLs
+// ==========================================
+
+/**
+ * Creates a short-lived signed URL for an existing storage object.
+ *
+ * @param {string} objectKey - Storage object key.
+ * @param {string} mimeType - Stored MIME type.
+ * @returns {Promise<string>} A temporary signed URL.
+ * @throws {Error} If the MIME type or object is invalid.
+ */
 export async function createReadUrl(objectKey, mimeType) {
   if (!extensionsByMimeType[mimeType]) {
     console.error('Unsupported stored media MIME type:', mimeType);
@@ -78,16 +102,41 @@ export async function createReadUrl(objectKey, mimeType) {
   return data.signedUrl;
 }
 
+/**
+ * Creates a signed URL for citizen complaint media.
+ *
+ * @param {string} objectKey - Complaint media object key.
+ * @param {string} mimeType - Stored MIME type.
+ * @returns {Promise<string>} A temporary signed URL.
+ */
 export async function createComplaintReadUrl(objectKey, mimeType) {
   if (!objectKey.startsWith('complaints/')) throw new Error('Invalid complaint media object key');
   return createReadUrl(objectKey, mimeType);
 }
 
+/**
+ * Creates a signed URL for officer repair evidence.
+ *
+ * @param {string} objectKey - Repair evidence object key.
+ * @param {string} mimeType - Stored MIME type.
+ * @returns {Promise<string>} A temporary signed URL.
+ */
 export async function createRepairEvidenceReadUrl(objectKey, mimeType) {
   if (!objectKey.startsWith('repair-evidence/')) throw new Error('Invalid repair evidence object key');
   return createReadUrl(objectKey, mimeType);
 }
 
+// ==========================================
+// OBJECT CLEANUP
+// ==========================================
+
+/**
+ * Deletes one or more storage objects from the configured bucket.
+ *
+ * @param {string} objectKey - Storage object key.
+ * @returns {Promise<void>}
+ * @throws {Error} If Supabase rejects deletion.
+ */
 export async function deleteObject(objectKey) {
   const { error } = await supabase.storage.from(BUCKET_NAME).remove([objectKey]);
   if (error) throw new Error('Cloud media cleanup failed');

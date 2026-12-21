@@ -60,11 +60,11 @@ export default function OfficerTeams() {
   }
 
   return (
-    <div className="space-y-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Officer workspace</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#20382a] sm:text-4xl">Your teams</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-[#68736a]">
+    <div className="nm-page">
+      <header className="nm-page-header">
+        <p className="nm-page-eyebrow">Officer workspace</p>
+        <h1 className="nm-page-title">Your teams</h1>
+        <p className="nm-page-description">
           Review your active ward-team memberships and open complaints assigned to a team.
         </p>
       </header>
@@ -74,10 +74,10 @@ export default function OfficerTeams() {
       ) : (
         <section aria-label="Active ward teams" className="grid gap-4 md:grid-cols-2">
           {teams.map((team) => (
-            <article key={team.id} className="rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+            <article key={team.id} className="nm-card nm-card-padding">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="break-words text-lg font-semibold text-[#20382a]">{team.name}</h2>
+                  <h2 className="break-words nm-section-title">{team.name}</h2>
                   <p className="mt-1 flex items-center gap-1.5 text-sm text-[#68736a]">
                     <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{team.ward.name} ({team.ward.code})</span>

@@ -47,8 +47,24 @@ const createWardTx = db.transaction((input, adminId) => {
   const result = db.prepare('INSERT INTO wards(code,name) VALUES(?,?)').run(input.code, input.name);
   return mapWard(getWardRow.get(Number(result.lastInsertRowid)));
 });
+
+/**
+ * Creates a ward.
+ *
+ * @param {Object} input - Ward fields.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Created ward.
+ *
+ * @sideeffect Writes the ward to SQLite.
+ */
 export const createWard = (input, adminId) => createWardTx.immediate(input, adminId);
 
+/**
+ * Lists wards with optional inactive rows.
+ *
+ * @param {{ includeInactive?: boolean }} filters - List filters.
+ * @returns {Object[]} Ward records.
+ */
 export function listWards({ includeInactive = false } = {}) {
   return db.prepare(`SELECT w.id,w.code,w.name,w.is_active,w.created_at,w.updated_at,
       (SELECT COUNT(*) FROM ward_teams t WHERE t.ward_id=w.id) AS team_count,
@@ -57,6 +73,12 @@ export function listWards({ includeInactive = false } = {}) {
     .all().map(mapWard);
 }
 
+/**
+ * Retrieves one ward.
+ *
+ * @param {number} id - Ward identifier.
+ * @returns {Object|null} Ward record or null.
+ */
 export function getWard(id) { return mapWard(getWardRow.get(id)); }
 
 const updateWardTx = db.transaction((id, input, adminId) => {
@@ -75,6 +97,17 @@ const updateWardTx = db.transaction((id, input, adminId) => {
   if (updated.changes !== 1) throw new WardAdminError('Ward changed; retry the request', 409);
   return mapWard(getWardRow.get(id));
 });
+
+/**
+ * Updates a ward.
+ *
+ * @param {number} id - Ward identifier.
+ * @param {Object} input - Editable ward fields.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Updated ward.
+ *
+ * @sideeffect Updates ward fields in SQLite.
+ */
 export const updateWard = (id, input, adminId) => updateWardTx.immediate(id, input, adminId);
 
 const deactivateWardTx = db.transaction((id, adminId) => {
@@ -88,6 +121,16 @@ const deactivateWardTx = db.transaction((id, adminId) => {
   db.prepare(`UPDATE wards SET is_active=0,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`).run(id);
   return mapWard(getWardRow.get(id));
 });
+
+/**
+ * Deactivates a ward after assignment and team safeguards pass.
+ *
+ * @param {number} id - Ward identifier.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Deactivated ward.
+ *
+ * @sideeffect Updates the ward active flag.
+ */
 export const deactivateWard = (id, adminId) => deactivateWardTx.immediate(id, adminId);
 
 const createTeamTx = db.transaction((input, adminId) => {
@@ -101,8 +144,24 @@ const createTeamTx = db.transaction((input, adminId) => {
     .run(input.wardId, input.name, input.department);
   return mapTeam(getTeamRow.get(Number(result.lastInsertRowid)));
 });
+
+/**
+ * Creates a ward team.
+ *
+ * @param {Object} input - Team fields.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Created team.
+ *
+ * @sideeffect Writes the team to SQLite.
+ */
 export const createTeam = (input, adminId) => createTeamTx.immediate(input, adminId);
 
+/**
+ * Lists ward teams with optional ward and inactive filters.
+ *
+ * @param {{ wardId?: number, includeInactive?: boolean }} filters - List filters.
+ * @returns {Object[]} Ward team records.
+ */
 export function listTeams({ wardId, includeInactive = false } = {}) {
   const conditions = [], params = [];
   if (!includeInactive) conditions.push('t.is_active=1 AND w.is_active=1');
@@ -117,6 +176,12 @@ export function listTeams({ wardId, includeInactive = false } = {}) {
     ORDER BY w.code,t.department,t.name,t.id`).all(...params).map(mapTeam);
 }
 
+/**
+ * Retrieves one ward team.
+ *
+ * @param {number} id - Ward team identifier.
+ * @returns {Object|null} Team record or null.
+ */
 export function getTeam(id) { return mapTeam(getTeamRow.get(id)); }
 
 const updateTeamTx = db.transaction((id, input, adminId) => {
@@ -141,8 +206,26 @@ const updateTeamTx = db.transaction((id, input, adminId) => {
   if (updated.changes !== 1) throw new WardAdminError('Ward team changed; retry the request', 409);
   return mapTeam(getTeamRow.get(id));
 });
+
+/**
+ * Updates a ward team.
+ *
+ * @param {number} id - Team identifier.
+ * @param {Object} input - Editable team fields.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Updated team.
+ *
+ * @sideeffect Updates team fields in SQLite.
+ */
 export const updateTeam = (id, input, adminId) => updateTeamTx.immediate(id, input, adminId);
 
+/**
+ * Lists active or historical team memberships.
+ *
+ * @param {number} teamId - Ward team identifier.
+ * @param {{ includeHistory?: boolean }} filters - Membership filters.
+ * @returns {Object[]} Team membership records.
+ */
 export function listTeamMemberships(teamId, { includeHistory = false } = {}) {
   if (!getTeamRow.get(teamId)) throw new WardAdminError('Ward team not found', 404);
   return db.prepare(`SELECT m.id,m.team_id,m.officer_user_id,u.display_name,u.email,u.account_status,
@@ -179,6 +262,17 @@ const addMemberTx = db.transaction((teamId, officerId, adminId) => {
     .run(teamId, officerId, adminId);
   return listTeamMemberships(teamId, { includeHistory: true }).find(row => row.membershipId === Number(result.lastInsertRowid));
 });
+
+/**
+ * Adds an active officer to a ward team.
+ *
+ * @param {number} teamId - Ward team identifier.
+ * @param {number} officerId - Officer identifier.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Created membership.
+ *
+ * @sideeffect Writes the membership row.
+ */
 export const addTeamMember = (teamId, officerId, adminId) => addMemberTx.immediate(teamId, officerId, adminId);
 
 const removeMemberTx = db.transaction((teamId, officerId, adminId) => {
@@ -199,4 +293,15 @@ const removeMemberTx = db.transaction((teamId, officerId, adminId) => {
   if (result.changes !== 1) throw new WardAdminError('Active team membership not found', 404);
   return listTeamMemberships(teamId, { includeHistory: true }).find(row => row.officer.id === officerId && !row.active) ?? null;
 });
+
+/**
+ * Removes an officer from a ward team.
+ *
+ * @param {number} teamId - Ward team identifier.
+ * @param {number} officerId - Officer identifier.
+ * @param {number} adminId - Acting Admin identifier.
+ * @returns {Object} Removed membership.
+ *
+ * @sideeffect Marks the membership removed with an audit actor.
+ */
 export const removeTeamMember = (teamId, officerId, adminId) => removeMemberTx.immediate(teamId, officerId, adminId);

@@ -146,20 +146,20 @@ export default function OfficerIssues() {
   const wards = [...new Map(teams.map((team) => [team.ward.id, team.ward])).values()];
 
   return (
-    <div className="space-y-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">
+    <div className="nm-page">
+      <header className="nm-page-header">
+        <p className="nm-page-eyebrow">
           Officer workspace
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#20382a] sm:text-4xl">
+        <h1 className="nm-page-title">
           Assigned complaints
         </h1>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-[#68736a]">
+        <p className="nm-page-description">
           Search and review civic issues currently assigned to your active ward teams.
         </p>
       </header>
 
-      <form onSubmit={applyFilters} className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+      <form onSubmit={applyFilters} className="space-y-4 nm-card nm-card-padding">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="sm:col-span-2 lg:col-span-3">
             <label htmlFor="officer-issue-search" className="mb-1.5 block text-sm font-medium text-[#34483a]">
@@ -173,7 +173,7 @@ export default function OfficerIssues() {
               value={draftFilters.search}
               onChange={updateFilter}
               placeholder="Issue ID, title, or description"
-              className="min-h-11 w-full rounded-xl border border-[#d9ded5] px-3 text-sm text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+              className="nm-control w-full text-sm text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
             />
           </div>
           <div>
@@ -242,7 +242,7 @@ export default function OfficerIssues() {
           </ErrorState>
         )}
         <div className="flex flex-wrap gap-3">
-          <button type="submit" className="min-h-11 rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white transition hover:bg-[#163b29] focus:outline-none focus:ring-4 focus:ring-[#477454]/25">
+          <button type="submit" className="nm-button nm-button-primary transition hover:bg-[#163b29] focus:outline-none focus:ring-4 focus:ring-[#477454]/25">
             Apply filters
           </button>
           <button type="button" onClick={clearFilters} className="min-h-11 rounded-xl border border-[#cfd8ce] bg-white px-5 text-sm font-semibold text-[#1d4933] transition hover:bg-[#f7faf5] focus:outline-none focus:ring-4 focus:ring-[#477454]/20">
@@ -265,11 +265,11 @@ export default function OfficerIssues() {
           </p>
           <div className="grid gap-4 xl:grid-cols-2">
             {items.map((issue) => (
-              <article key={issue.id} className="rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+              <article key={issue.id} className="nm-card nm-card-padding">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#758077]">Issue #{issue.id}</p>
-                    <h2 className="mt-1 text-lg font-semibold text-[#20382a]">
+                    <h2 className="mt-1 nm-section-title">
                       <Link to={`/officer/issues/${issue.id}`} className="rounded-sm underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]/40">
                         {issue.title || 'Untitled civic issue'}
                       </Link>

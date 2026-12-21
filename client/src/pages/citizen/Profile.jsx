@@ -283,10 +283,10 @@ export default function Profile() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="nm-page nm-page-narrow">
       <header>
         <p className="text-2xl font-semibold uppercase tracking-normal text-[#9a7832]">{t('profile.eyebrow')}</p>
-        <p className="mt-2 text-sm leading-6 text-[#68736a]">{t('profile.intro')}</p>
+        <p className="nm-page-description">{t('profile.intro')}</p>
       </header>
       <section aria-label={t('profile.summaryLabel')} className="overflow-hidden rounded-2xl border border-[#e5e2d5] bg-white shadow-sm">
         <div className="flex flex-col items-center border-b border-[#edf0e9] bg-[#fafbf8] px-5 py-8 text-center">
@@ -297,14 +297,14 @@ export default function Profile() {
             </button>
           </div>
           <input ref={fileInputRef} id="profile-photo-upload" type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoSelection} className="sr-only" aria-label={t('profile.changePhoto')} />
-          <h2 className="mt-4 text-xl font-semibold text-[#20382a]">{user?.name || t('profile.nameUnavailable')}</h2>
+          <h2 className="mt-4 nm-section-title">{user?.name || t('profile.nameUnavailable')}</h2>
           <p className="mt-1 text-sm text-[#68736a]">{t(`profile.citizenTypes.${['MINOR', 'CITIZEN', 'SENIOR_CITIZEN'].includes(user?.ageBasedCitizenCategory) ? user.ageBasedCitizenCategory : 'NOT_SET'}`)}</p>
           {Number.isInteger(user?.age)}
 
           <p className="mt-1 text-xs text-[#68736a]">{t('profile.memberSince')}: {user?.createdAt ? new Intl.DateTimeFormat(locale === 'ta' ? 'ta-IN' : 'en-IN', { year: 'numeric' }).format(new Date(user.createdAt)) : t('profile.notProvided')}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {user?.profileImage?.available && !selectedPhoto && <button type="button" onClick={handlePhotoRemoval} disabled={isPhotoSaving} className="min-h-11 rounded-xl border border-[#d9ded5] px-4 text-sm font-semibold text-[#8b3c2d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f] disabled:opacity-60">{isPhotoSaving ? t('profile.removingPhoto') : t('profile.remove')}</button>}
-            {selectedPhoto && <><button type="button" onClick={handlePhotoUpload} disabled={isPhotoSaving} className="min-h-11 rounded-xl bg-[#1d4933] px-4 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f] disabled:opacity-60">{isPhotoSaving ? t('profile.uploadingPhoto', { progress: photoProgress }) : t('profile.savePhoto')}</button><button type="button" onClick={cancelPhotoSelection} disabled={isPhotoSaving} className="min-h-11 rounded-xl border border-[#d9ded5] px-4 text-sm font-semibold text-[#526258] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f]">{t('profile.cancel')}</button></>}
+            {selectedPhoto && <><button type="button" onClick={handlePhotoUpload} disabled={isPhotoSaving} className="nm-button nm-button-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f] disabled:opacity-60">{isPhotoSaving ? t('profile.uploadingPhoto', { progress: photoProgress }) : t('profile.savePhoto')}</button><button type="button" onClick={cancelPhotoSelection} disabled={isPhotoSaving} className="min-h-11 rounded-xl border border-[#d9ded5] px-4 text-sm font-semibold text-[#526258] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f]">{t('profile.cancel')}</button></>}
           </div>
           {isPhotoSaving && selectedPhoto && <progress aria-label={t('profile.uploadingPhoto', { progress: photoProgress })} className="mt-3 h-2 w-full max-w-xs accent-[#1d4933]" max="100" value={photoProgress} />}
           {photoError && <p role="alert" className="mt-2 text-sm text-[#8b3c2d]">{photoError}</p>}{photoMessage && <p role="status" className="mt-2 text-sm text-[#385743]">{photoMessage}</p>}
@@ -317,21 +317,21 @@ export default function Profile() {
         </dl>
       </section>
       {isSaved && <p role="status" className="rounded-xl border border-[#d4e2d3] bg-[#f2f8f1] px-4 py-3 text-sm text-[#385743]">{t('profile.profileSaved')}</p>}
-      {!isEditing ? <button type="button" onClick={() => { setError(''); setIsSaved(false); setIsEditing(true); }} className="min-h-11 rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white hover:bg-[#163b29] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f]">{t('profile.editProfile')}</button> : <form noValidate onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-8">
-        <div><h2 className="text-xl font-semibold text-[#20382a]">{t('profile.editProfile')}</h2><p className="mt-1 text-sm text-[#68736a]">{t('profile.editProfileIntro')}</p></div>
+      {!isEditing ? <button type="button" onClick={() => { setError(''); setIsSaved(false); setIsEditing(true); }} className="nm-button nm-button-primary hover:bg-[#163b29] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f]">{t('profile.editProfile')}</button> : <form noValidate onSubmit={handleSubmit} className="space-y-5 nm-card nm-card-padding sm:p-8">
+        <div><h2 className="nm-section-title">{t('profile.editProfile')}</h2><p className="mt-1 text-sm text-[#68736a]">{t('profile.editProfileIntro')}</p></div>
         <Field id="profile-name" label={t('profile.fullName')}><input id="profile-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required className={inputClass} /></Field>
         <Field id="profile-email" label={t('profile.email')}><input id="profile-email" value={user?.email || ''} readOnly aria-describedby="profile-email-note" className={`${inputClass} bg-[#f4f5f1]`} /><span id="profile-email-note" className="mt-1 block text-xs text-[#68736a]">{t('profile.emailReadOnly')}</span></Field>
         <Field id="profile-phone" label={t('profile.phone')}><input id="profile-phone" type="tel" autoComplete="tel" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} maxLength={30} className={inputClass} /><span className="mt-1 block text-xs text-[#68736a]">{t('profile.mobileFormat')}</span></Field>
         <Field id="profile-dob" label={t('profile.dateOfBirth')}><input id="profile-dob" type="date" autoComplete="bday" value={dateOfBirth || ''} onChange={(event) => setDateOfBirth(event.target.value)} max={new Date().toISOString().slice(0, 10)} className={inputClass} /><span className="mt-1 block text-xs text-[#68736a]">{t('profile.dobNotVerified')}</span></Field>
         <Field id="profile-address" label={t('profile.address')}><textarea id="profile-address" value={address} onChange={(event) => setAddress(event.target.value)} maxLength={400} rows={3} className={inputClass} /></Field>
         {error && <p role="alert" className="rounded-xl border border-[#e9c9c2] bg-[#fff5f2] px-4 py-3 text-sm text-[#8b3c2d]">{error}</p>}
-        <div className="flex flex-wrap gap-3"><button type="submit" disabled={isSaving} className="min-h-11 rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f] disabled:opacity-60">{isSaving ? t('profile.saving') : t('profile.save')}</button><button type="button" disabled={isSaving} onClick={() => { setName(user?.name ?? ''); setPhoneNumber(user?.phoneNumber ?? ''); setDateOfBirth(user?.dateOfBirth ?? ''); setAddress(user?.address ?? ''); setError(''); setIsEditing(false); }} className="min-h-11 rounded-xl border border-[#d9ded5] px-5 text-sm font-semibold text-[#34483a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f]">{t('profile.cancel')}</button></div>
+        <div className="flex flex-wrap gap-3"><button type="submit" disabled={isSaving} className="nm-button nm-button-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f] disabled:opacity-60">{isSaving ? t('profile.saving') : t('profile.save')}</button><button type="button" disabled={isSaving} onClick={() => { setName(user?.name ?? ''); setPhoneNumber(user?.phoneNumber ?? ''); setDateOfBirth(user?.dateOfBirth ?? ''); setAddress(user?.address ?? ''); setError(''); setIsEditing(false); }} className="min-h-11 rounded-xl border border-[#d9ded5] px-5 text-sm font-semibold text-[#34483a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e2c77f]">{t('profile.cancel')}</button></div>
       </form>}
 
 
-        <section className="space-y-5 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-7">
+        <section className="space-y-5 nm-card nm-card-padding sm:p-7">
           <div>
-            <h2 className="text-xl font-semibold text-[#20382a]">
+            <h2 className="nm-section-title">
               {t('profile.preferences')}
             </h2>
 
@@ -453,7 +453,7 @@ export default function Profile() {
 
 
       <section aria-labelledby="profile-sign-out-title" className="space-y-3 rounded-2xl border border-[#d9ded5] bg-white p-5 shadow-sm sm:p-7">
-        <div><h2 id="profile-sign-out-title" className="text-lg font-semibold text-[#20382a]">{t('profile.signOutTitle')}</h2><p className="mt-1 text-sm leading-6 text-[#68736a]">{t('profile.signOutDescription')}</p></div>
+        <div><h2 id="profile-sign-out-title" className="nm-section-title">{t('profile.signOutTitle')}</h2><p className="mt-1 text-sm leading-6 text-[#68736a]">{t('profile.signOutDescription')}</p></div>
         <button type="button" onClick={() => openAccountDialog('signout')} className="min-h-11 rounded-xl border border-[#cfd8ce] px-5 text-sm font-semibold text-[#1d4933] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]">{t('profile.signOut')}</button>
       </section>
       <section aria-labelledby="profile-delete-account-title" className="space-y-3 rounded-2xl border border-[#e9c9c2] bg-white p-5 shadow-sm sm:p-7">
@@ -463,8 +463,8 @@ export default function Profile() {
       {accountDialog === 'signout' && <ConfirmationDialog title={t('profile.signOutConfirmTitle')} onCancel={closeAccountDialog}>
         <p className="text-sm leading-6 text-[#68736a]">{t('profile.signOutConfirmDetails')}</p>
         <div className="mt-5 flex flex-wrap justify-end gap-3">
-          <button type="button" onClick={closeAccountDialog} disabled={accountActionBusy} className="min-h-11 rounded-xl border border-[#d9ded5] px-4 text-sm font-semibold text-[#34483a] disabled:opacity-60">{t('profile.cancel')}</button>
-          <button type="button" onClick={handleConfirmSignOut} disabled={accountActionBusy} className="min-h-11 rounded-xl bg-[#1d4933] px-4 text-sm font-semibold text-white disabled:opacity-60">{accountActionBusy ? t('profile.signingOut') : t('profile.confirmSignOut')}</button>
+          <button type="button" onClick={closeAccountDialog} disabled={accountActionBusy} className="nm-button nm-button-secondary disabled:opacity-60">{t('profile.cancel')}</button>
+          <button type="button" onClick={handleConfirmSignOut} disabled={accountActionBusy} className="nm-button nm-button-primary disabled:opacity-60">{accountActionBusy ? t('profile.signingOut') : t('profile.confirmSignOut')}</button>
         </div>
       </ConfirmationDialog>}
       {accountDialog === 'deactivate' && <ConfirmationDialog title={t('profile.deleteConfirmTitle')} onCancel={closeAccountDialog}>
@@ -474,7 +474,7 @@ export default function Profile() {
           <Field id="delete-account-confirmation" label={t('profile.confirmationPhraseLabel')}><input id="delete-account-confirmation" required value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} autoCapitalize="characters" className={inputClass} /><span className="mt-1 block text-xs text-[#68736a]">{t('profile.confirmationPhrase')}</span></Field>
           {accountActionError && <p role="alert" className="rounded-xl border border-[#e9c9c2] bg-[#fff5f2] px-4 py-3 text-sm text-[#8b3c2d]">{accountActionError}</p>}
           <div className="flex flex-wrap justify-end gap-3">
-            <button type="button" onClick={closeAccountDialog} disabled={accountActionBusy} className="min-h-11 rounded-xl border border-[#d9ded5] px-4 text-sm font-semibold text-[#34483a] disabled:opacity-60">{t('profile.cancel')}</button>
+            <button type="button" onClick={closeAccountDialog} disabled={accountActionBusy} className="nm-button nm-button-secondary disabled:opacity-60">{t('profile.cancel')}</button>
             <button type="submit" disabled={accountActionBusy || !deletePassword || deleteConfirmation !== 'DELETE'} className="min-h-11 rounded-xl bg-[#8b3c2d] px-4 text-sm font-semibold text-white disabled:opacity-60">{accountActionBusy ? t('profile.deactivating') : t('profile.confirmDeactivation')}</button>
           </div>
         </form>
@@ -483,7 +483,7 @@ export default function Profile() {
   );
 }
 
-const inputClass = 'min-h-12 w-full rounded-xl border border-[#d9ded5] px-4 py-3 text-sm text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10';
+const inputClass = 'nm-control w-full text-[#24362a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10';
 function Field({ id, label, children }) { return <div><label htmlFor={id} className="mb-2 block text-sm font-semibold text-[#34483a]">{label}</label>{children}</div>; }
 function SettingNotice({ title, text }) { return <article className="rounded-xl border border-[#edf0e9] bg-[#fafbf8] p-4"><h3 className="text-sm font-semibold text-[#34483a]">{title}</h3><p className="mt-2 text-sm leading-5 text-[#68736a]">{text}</p></article>; }
 function ConfirmationDialog({ title, onCancel, children }) {
@@ -516,11 +516,11 @@ function ConfirmationDialog({ title, onCancel, children }) {
 
   return <div className="fixed inset-0 z-[100] grid place-items-center bg-[#13251b]/60 p-4" onMouseDown={(event) => event.stopPropagation()}>
     <section ref={dialogRef} role="alertdialog" aria-modal="true" aria-labelledby="profile-action-dialog-title" tabIndex="-1" onKeyDown={handleKeyDown} className="w-full max-w-lg rounded-2xl border border-[#e5e2d5] bg-white p-6 shadow-2xl focus:outline-none">
-      <h2 id="profile-action-dialog-title" className="text-xl font-semibold text-[#20382a]">{title}</h2>
+      <h2 id="profile-action-dialog-title" className="nm-section-title">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
   </div>;
 }
 function PreferenceNote({ title, text }) { return <div className="mt-2 rounded-lg bg-[#f6f7f4] p-3"><p className="text-sm font-medium text-[#34483a]">{title}</p><p className="mt-1 text-xs leading-5 text-[#68736a]">{text}</p></div>; }
 function ToggleSetting({ label, checked, onChange }) { return <label className="flex min-h-10 items-center gap-3 text-sm text-[#526258]"><input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />{label}</label>; }
-function SummaryItem({ label, value }) { return <div className="min-w-0"><dt className="text-xs font-medium text-[#68736a]">{label}</dt><dd className="mt-1 break-words text-sm font-semibold text-[#20382a]">{value}</dd></div>; }
+function SummaryItem({ label, value }) { return <div className="min-w-0"><dt className="text-xs font-medium text-[#68736a]">{label}</dt><dd className="mt-1 break-words text-sm nm-card-title">{value}</dd></div>; }

@@ -22,10 +22,10 @@ function eventTitle(event) {
 
 export default function IssueTimeline({ items, isLoading, error, onRetry }) {
   return (
-    <section aria-labelledby="timeline-heading" className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-6">
+    <section aria-labelledby="timeline-heading" className="space-y-4 nm-card nm-card-padding">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Progress updates</p>
-        <h2 id="timeline-heading" className="mt-1 text-xl font-semibold text-[#20382a]">Complaint timeline</h2>
+        <h2 id="timeline-heading" className="mt-1 nm-section-title">Complaint timeline</h2>
       </div>
       {isLoading && !items ? <LoadingState>Loading complaint timeline...</LoadingState> : error && !items ? (
         <ErrorState onRetry={onRetry}>{error}</ErrorState>

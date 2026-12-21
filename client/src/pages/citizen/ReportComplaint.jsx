@@ -293,13 +293,13 @@ export default function ReportComplaint() {
     : '';
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="nm-page nm-page-narrow">
       <div>
         <p className="mt-5 text-xl font-semibold tracking-[0.16em] text-[#9a7832]">
           Summarize Your Complaint
         </p>
 
-        <p className="mt-2 text-sm leading-6 text-[#68736a]">
+        <p className="nm-page-description">
           Action Will Be Taken On Your Report Shortly
         </p>
       </div>
@@ -316,7 +316,7 @@ export default function ReportComplaint() {
       <form
         onSubmit={handleSubmit}
         aria-busy={isSubmitting}
-        className="space-y-6 rounded-2xl border border-[#e5e2d5] bg-white p-5 shadow-sm sm:p-8"
+        className="space-y-6 nm-card nm-card-padding sm:p-8"
       >
         {isSubmitting && (
           <section aria-label="Complaint submission progress" className="rounded-xl border border-[#d9e3d6] bg-[#f7faf5] p-4">
@@ -356,7 +356,7 @@ export default function ReportComplaint() {
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="For example, damaged road near the bus stop"
-            className="min-h-12 w-full rounded-xl border border-[#d9ded5] bg-white px-4 py-3 text-sm text-[#24362a] outline-none placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+            className="min-h-12 nm-control w-full text-[#24362a] outline-none placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
           />
 
           <p className="mt-1 text-right text-xs text-[#758077]">
@@ -382,7 +382,7 @@ export default function ReportComplaint() {
               value={address}
               onChange={(event) => setAddress(event.target.value)}
               placeholder="Enter the complete complaint address"
-              className="min-h-12 w-full rounded-xl border border-[#d9ded5] bg-white px-4 py-3 text-sm text-[#24362a] outline-none placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+              className="min-h-12 nm-control w-full text-[#24362a] outline-none placeholder:text-[#9aa39b] focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
           />
 
         </div>
@@ -554,7 +554,7 @@ export default function ReportComplaint() {
                 onChange={(event) => setLatitude(event.target.value)}
                 onBlur={handleCoordinateBlur}
                 placeholder="e.g. 11.2189"
-                className="min-h-12 w-full rounded-xl border border-[#d9ded5] px-4 py-3 text-sm outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+                className="nm-control w-full outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
               />
             </div>
 
@@ -579,7 +579,7 @@ export default function ReportComplaint() {
                 onChange={(event) => setLongitude(event.target.value)}
                 onBlur={handleCoordinateBlur}
                 placeholder="e.g. 78.1650"
-                className="min-h-12 w-full rounded-xl border border-[#d9ded5] px-4 py-3 text-sm outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+                className="nm-control w-full outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
               />
             </div>
           </div>

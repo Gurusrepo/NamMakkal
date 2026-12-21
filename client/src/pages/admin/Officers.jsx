@@ -110,14 +110,14 @@ function OfficerDetails({ officer, teams, teamsError, onClose, onRefresh, onRetr
         </header>
         <div className="space-y-5 p-4 sm:p-6">
           <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-[#e5e2d5] bg-white p-4"><p className="text-xs text-[#68736a]">Employee ID</p><p className="mt-1 font-semibold text-[#20382a]">{officer.employeeId}</p></div>
-            <div className="rounded-xl border border-[#e5e2d5] bg-white p-4"><p className="text-xs text-[#68736a]">Email</p><p className="mt-1 break-all font-semibold text-[#20382a]">{officer.email}</p></div>
-            <div className="rounded-xl border border-[#e5e2d5] bg-white p-4"><p className="text-xs text-[#68736a]">Account status</p><p className="mt-1 font-semibold text-[#20382a]">{statusLabel(officer.status)}</p></div>
-            <div className="rounded-xl border border-[#e5e2d5] bg-white p-4"><p className="text-xs text-[#68736a]">Email verified</p><p className="mt-1 font-semibold text-[#20382a]">{officer.emailVerified ? 'Yes' : 'No'}</p></div>
+            <div className="nm-card nm-card-padding"><p className="text-xs text-[#68736a]">Employee ID</p><p className="mt-1 nm-card-title">{officer.employeeId}</p></div>
+            <div className="nm-card nm-card-padding"><p className="text-xs text-[#68736a]">Email</p><p className="mt-1 break-all nm-card-title">{officer.email}</p></div>
+            <div className="nm-card nm-card-padding"><p className="text-xs text-[#68736a]">Account status</p><p className="mt-1 nm-card-title">{statusLabel(officer.status)}</p></div>
+            <div className="nm-card nm-card-padding"><p className="text-xs text-[#68736a]">Email verified</p><p className="mt-1 nm-card-title">{officer.emailVerified ? 'Yes' : 'No'}</p></div>
           </section>
 
-          <section className="rounded-xl border border-[#e5e2d5] bg-white p-4">
-            <h3 className="font-semibold text-[#20382a]">Account actions</h3>
+          <section className="nm-card nm-card-padding">
+            <h3 className="nm-card-title">Account actions</h3>
             <div className="mt-3 flex flex-wrap gap-2">
               {officer.status === 'ACTIVE' && <button type="button" disabled={isSaving} onClick={() => changeStatus('DEACTIVATED')} className="min-h-10 rounded-xl border border-rose-200 px-4 text-sm font-semibold text-rose-800 disabled:opacity-50">Deactivate account</button>}
               {officer.status === 'DEACTIVATED' && <button type="button" disabled={isSaving} onClick={() => changeStatus('ACTIVE')} className="min-h-10 rounded-xl bg-[#1d4933] px-4 text-sm font-semibold text-white disabled:opacity-50">Reactivate account</button>}
@@ -125,9 +125,9 @@ function OfficerDetails({ officer, teams, teamsError, onClose, onRefresh, onRetr
             </div>
           </section>
 
-          <section className="rounded-xl border border-[#e5e2d5] bg-white p-4">
+          <section className="nm-card nm-card-padding">
             <div>
-              <h3 className="font-semibold text-[#20382a]">Ward team memberships</h3>
+              <h3 className="nm-card-title">Ward team memberships</h3>
               <p className="mt-1 text-sm text-[#68736a]">Department and ward assignments are represented by team membership. Multiple teams are supported.</p>
             </div>
             <form onSubmit={addMembership} className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -135,7 +135,7 @@ function OfficerDetails({ officer, teams, teamsError, onClose, onRefresh, onRetr
                 <option value="">Select a team to add</option>
                 {availableTeams.map((team) => <option key={team.id} value={team.id}>{team.ward.name} · {team.name} · {team.department}</option>)}
               </select>
-              <button type="submit" disabled={isSaving || officer.status !== 'ACTIVE' || !teamId} className="min-h-11 rounded-xl bg-[#1d4933] px-4 text-sm font-semibold text-white disabled:opacity-50">Add to team</button>
+              <button type="submit" disabled={isSaving || officer.status !== 'ACTIVE' || !teamId} className="nm-button nm-button-primary disabled:opacity-50">Add to team</button>
             </form>
             {teamsError && <ErrorState onRetry={onRetryTeams}>{teamsError}</ErrorState>}
             {officer.status !== 'ACTIVE' && <p className="mt-2 text-xs text-[#68736a]">Only active officers can be added to teams.</p>}
@@ -154,8 +154,8 @@ function OfficerDetails({ officer, teams, teamsError, onClose, onRefresh, onRetr
             )}
           </section>
 
-          <section className="rounded-xl border border-[#e5e2d5] bg-white p-4">
-            <h3 className="font-semibold text-[#20382a]">Account history</h3>
+          <section className="nm-card nm-card-padding">
+            <h3 className="nm-card-title">Account history</h3>
             {officer.accountHistory.length === 0 ? <p className="mt-2 text-sm text-[#68736a]">No account history is available.</p> : (
               <ol className="mt-3 space-y-3">
                 {officer.accountHistory.map((event) => <li key={event.id} className="border-l-2 border-[#d8c58f] pl-3 text-sm">
@@ -308,25 +308,27 @@ export default function Officers() {
   }
 
   return (
-    <div className="space-y-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Staff administration</p>
+    <div className="nm-page">
+      <header className="nm-page-header">
+        <p className="nm-page-eyebrow">Staff administration</p>
+        <h1 className="nm-page-title">Officers</h1>
+        <p className="nm-page-description">Create officer accounts and manage ward-team assignments.</p>
       </header>
 
-      <form onSubmit={submitCreate} className="space-y-4 rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+      <form onSubmit={submitCreate} className="space-y-4 nm-card nm-card-padding">
         <div>
-          <h2 className="text-lg font-semibold text-[#20382a]">Create officer account</h2>
+          <h2 className="nm-section-title">Create officer account</h2>
           <p className="mt-1 text-sm text-[#68736a]">Create the officer account directly. The officer can use normal login and Forgot password with email OTP.</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-medium text-[#34483a]">Officer name
-            <input required minLength={1} maxLength={100} value={form.displayName} onChange={(event) => setForm((current) => ({ ...current, displayName: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3" />
+            <input required minLength={1} maxLength={100} value={form.displayName} onChange={(event) => setForm((current) => ({ ...current, displayName: event.target.value }))} className="nm-control mt-1 w-full" />
           </label>
           <label className="text-sm font-medium text-[#34483a]">Email
-            <input required type="email" maxLength={254} value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3" />
+            <input required type="email" maxLength={254} value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} className="nm-control mt-1 w-full" />
           </label>
           <label className="text-sm font-medium text-[#34483a]">Password
-            <input required type="password" autoComplete="new-password" minLength={10} maxLength={72} value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3" />
+            <input required type="password" autoComplete="new-password" minLength={10} maxLength={72} value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} className="nm-control mt-1 w-full" />
           </label>
           <label className="text-sm font-medium text-[#34483a]">Ward
             <select required value={wardId} onChange={(event) => {
@@ -336,7 +338,7 @@ export default function Officers() {
               setTeamsError('');
               setIsTeamsLoading(Boolean(nextWardId));
               setForm((current) => ({ ...current, teamIds: [] }));
-            }} disabled={isWardsLoading || Boolean(wardsError) || wards.length === 0} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+            }} disabled={isWardsLoading || Boolean(wardsError) || wards.length === 0} className="nm-control mt-1 w-full">
               <option value="">Select a ward</option>
               {wards.map((ward) => <option key={ward.id} value={ward.id}>{ward.code} · {ward.name}</option>)}
             </select>
@@ -357,24 +359,24 @@ export default function Officers() {
         {!wardId && wards.length > 0 && <p className="text-sm text-[#68736a]">Select a ward to load its active teams.</p>}
         {createError && <p role="alert" className="rounded-lg bg-[#fff5f2] px-3 py-2 text-sm text-[#8b3c2d]">{createError}</p>}
         {createMessage && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{createMessage}</p>}
-        <button type="submit" disabled={isCreating || isWardsLoading || Boolean(wardsError) || wards.length === 0 || !wardId || isTeamsLoading || Boolean(teamsError) || teams.length === 0 || form.teamIds.length === 0} className="min-h-11 rounded-xl bg-[#1d4933] px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{isCreating ? 'Creating account…' : 'Create officer'}</button>
+        <button type="submit" disabled={isCreating || isWardsLoading || Boolean(wardsError) || wards.length === 0 || !wardId || isTeamsLoading || Boolean(teamsError) || teams.length === 0 || form.teamIds.length === 0} className="nm-button nm-button-primary disabled:cursor-not-allowed disabled:opacity-50">{isCreating ? 'Creating account…' : 'Create officer'}</button>
       </form>
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-semibold text-[#20382a]">Officer accounts</h2>
+          <h2 className="nm-section-title">Officer accounts</h2>
           <p className="mt-1 text-sm text-[#68736a]">Account deactivation revokes sessions. Active team memberships are retained for possible reactivation, but inactive officers do not count for routing.</p>
         </div>
         <div className="grid gap-3 rounded-2xl border border-[#e5e2d5] bg-white p-4 sm:grid-cols-[minmax(0,1fr)_16rem_auto_auto]">
           <label className="text-sm font-medium text-[#34483a]">Search name, email, or employee ID
-            <input value={search} onChange={(event) => { setSearch(event.target.value); setOffset(0); }} maxLength={100} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3" />
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setOffset(0); }} maxLength={100} className="nm-control mt-1 w-full" />
           </label>
           <label className="text-sm font-medium text-[#34483a]">Status
-            <select value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+            <select value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} className="nm-control mt-1 w-full">
               <option value="">All statuses</option>{STATUSES.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}
             </select>
           </label>
-          <button type="button" onClick={resetFilters} className="min-h-11 self-end rounded-xl border border-[#d9ded5] px-4 text-sm font-semibold text-[#34483a]">Clear</button>
+          <button type="button" onClick={resetFilters} className="nm-button nm-button-secondary self-end">Clear</button>
           <button type="button" onClick={() => setRetry((value) => value + 1)} className="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-xl px-3 text-sm font-semibold text-[#1d4933] hover:bg-[#f7f6ef]"><RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh</button>
         </div>
         {isLoading ? <LoadingState>Loading officer accounts…</LoadingState> : loadError ? <ErrorState onRetry={() => setRetry((value) => value + 1)}>{loadError}</ErrorState> : items.length === 0 ? <EmptyState>No officer accounts match these filters.</EmptyState> : (
@@ -385,7 +387,7 @@ export default function Officers() {
                   <div className="flex min-w-0 items-start gap-3">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#eef2eb] text-[#1d4933]"><UserRound className="h-5 w-5" aria-hidden="true" /></span>
                     <div className="min-w-0">
-                      <h3 className="truncate font-semibold text-[#20382a]">{officer.name}</h3>
+                      <h3 className="truncate nm-card-title">{officer.name}</h3>
                       <p className="truncate text-sm text-[#68736a]">{officer.email} · {officer.employeeId || 'No employee ID'}</p>
                       <p className="mt-1 text-xs text-[#68736a]">{statusLabel(officer.status)} · {officer.teams.map((membership) => membership.team.name).join(', ') || 'No active teams'}</p>
                     </div>

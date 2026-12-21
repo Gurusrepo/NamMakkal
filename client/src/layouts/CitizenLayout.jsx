@@ -280,7 +280,7 @@ return (
     </header>
 
     {/* Main Content */}
-    <main className="mx-auto w-full min-w-0 max-w-7xl px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:mx-0 lg:px-10 lg:pb-10">
+    <main className="nm-dashboard-main min-w-0 pb-28 lg:pb-10">
       <Outlet />
     </main>
 

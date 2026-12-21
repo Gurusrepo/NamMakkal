@@ -108,16 +108,16 @@ function ComplaintDetails({ issue, onClose, onRefresh }) {
 
         <div className="space-y-5 p-4 sm:p-6">
           <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-[#e5e2d5] bg-white p-4"><p className="text-xs text-[#68736a]">Citizen reports</p><p className="mt-1 text-lg font-semibold text-[#20382a]">{issue.reportCount}</p></div>
-            <div className="rounded-xl border border-[#e5e2d5] bg-white p-4"><p className="text-xs text-[#68736a]">Current team</p><p className="mt-1 font-semibold text-[#20382a]">{issue.currentTeamAssignment?.teamName ?? 'Unassigned'}</p></div>
-            <div className="rounded-xl border border-[#e5e2d5] bg-white p-4"><p className="text-xs text-[#68736a]">Department</p><p className="mt-1 font-semibold text-[#20382a]">{issue.currentTeamAssignment?.department ?? issue.aiAssessmentSummary?.latestSuccessfulComplaintAssessment?.department ?? '—'}</p></div>
-            <div className="rounded-xl border border-[#e5e2d5] bg-white p-4"><p className="text-xs text-[#68736a]">Updated</p><p className="mt-1 font-semibold text-[#20382a]">{formatDate(issue.updatedAt)}</p></div>
+            <div className="nm-card nm-card-padding"><p className="text-xs text-[#68736a]">Citizen reports</p><p className="mt-1 nm-section-title">{issue.reportCount}</p></div>
+            <div className="nm-card nm-card-padding"><p className="text-xs text-[#68736a]">Current team</p><p className="mt-1 nm-card-title">{issue.currentTeamAssignment?.teamName ?? 'Unassigned'}</p></div>
+            <div className="nm-card nm-card-padding"><p className="text-xs text-[#68736a]">Department</p><p className="mt-1 nm-card-title">{issue.currentTeamAssignment?.department ?? issue.aiAssessmentSummary?.latestSuccessfulComplaintAssessment?.department ?? '—'}</p></div>
+            <div className="nm-card nm-card-padding"><p className="text-xs text-[#68736a]">Updated</p><p className="mt-1 nm-card-title">{formatDate(issue.updatedAt)}</p></div>
           </section>
 
-          <section className="rounded-xl border border-[#e5e2d5] bg-white p-4 sm:p-5">
+          <section className="nm-card nm-card-padding">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h3 className="font-semibold text-[#20382a]">Ward team assignment</h3>
+                <h3 className="nm-card-title">Ward team assignment</h3>
                 <p className="mt-1 text-sm text-[#68736a]">Assignments are checked and recorded by the existing team-routing workflow.</p>
               </div>
               <p className="text-sm text-[#68736a]">{issue.currentTeamAssignment?.ward?.name ?? 'No ward assigned'}</p>
@@ -130,10 +130,10 @@ function ComplaintDetails({ issue, onClose, onRefresh }) {
                   {teams.map((team) => <option key={team.id} value={team.id}>{team.ward.name} · {team.name} · {team.department}</option>)}
                 </select>
               </label>
-              <button type="submit" disabled={workflowLocked || isSaving || !teamId || (isAssigned && Number(teamId) === issue.currentTeamAssignment.teamId)} className="min-h-11 self-end rounded-xl bg-[#1d4933] px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="submit" disabled={workflowLocked || isSaving || !teamId || (isAssigned && Number(teamId) === issue.currentTeamAssignment.teamId)} className="nm-button nm-button-primary self-end disabled:cursor-not-allowed disabled:opacity-50">
                 {isSaving ? 'Saving…' : isAssigned ? 'Reassign issue' : 'Assign issue'}
               </button>
-              {isAssigned && <button type="button" onClick={handleUnassign} disabled={workflowLocked || isSaving} className="min-h-11 self-end rounded-xl border border-[#d9ded5] px-4 text-sm font-semibold text-[#34483a] disabled:opacity-50">Unassign</button>}
+              {isAssigned && <button type="button" onClick={handleUnassign} disabled={workflowLocked || isSaving} className="nm-button nm-button-secondary self-end disabled:opacity-50">Unassign</button>}
             </form>
             {teamsError && <div className="mt-3"><ErrorState onRetry={() => setTeamsRetry((value) => value + 1)}>{teamsError}</ErrorState></div>}
             {workflowLocked && <p className="mt-2 text-xs text-[#68736a]">Team assignment cannot be changed while work is in progress or after an issue is merged.</p>}
@@ -143,15 +143,15 @@ function ComplaintDetails({ issue, onClose, onRefresh }) {
 
           <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-[#20382a]">Associated citizen reports</h3>
+              <h3 className="nm-card-title">Associated citizen reports</h3>
               <span className="text-xs text-[#68736a]">Personal contact details are not shown.</span>
             </div>
             {issue.linkedComplaints.length === 0 ? <EmptyState>No citizen reports are linked to this issue.</EmptyState> : issue.linkedComplaints.map((complaint) => (
-              <article key={complaint.complaintId} className="space-y-4 rounded-xl border border-[#e5e2d5] bg-white p-4 sm:p-5">
+              <article key={complaint.complaintId} className="space-y-4 nm-card nm-card-padding">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-xs text-[#68736a]">Report #{complaint.complaintId} · {formatDate(complaint.createdAt)}</p>
-                    <h4 className="mt-1 font-semibold text-[#20382a]">{complaint.title}</h4>
+                    <h4 className="mt-1 nm-card-title">{complaint.title}</h4>
                   </div>
                   <span className="rounded-full bg-[#f3f0e5] px-3 py-1 text-xs font-semibold text-[#5b624c]">{humanize(complaint.status)}</span>
                 </div>
@@ -176,7 +176,7 @@ function ComplaintDetails({ issue, onClose, onRefresh }) {
                 )}
                 {complaint.aiAssessment && (
                   <div className="rounded-lg border border-[#e7e5dc] p-3">
-                    <h5 className="text-sm font-semibold text-[#20382a]">AI assessment · {humanize(complaint.aiAssessment.status)}</h5>
+                    <h5 className="text-sm nm-card-title">AI assessment · {humanize(complaint.aiAssessment.status)}</h5>
                     <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
                       <div><dt className="text-xs text-[#68736a]">Category</dt><dd className="text-[#34483a]">{humanize(complaint.aiAssessment.category)}</dd></div>
                       <div><dt className="text-xs text-[#68736a]">Department</dt><dd className="text-[#34483a]">{complaint.aiAssessment.department || '—'}</dd></div>
@@ -192,9 +192,9 @@ function ComplaintDetails({ issue, onClose, onRefresh }) {
           </section>
 
           {issue.resolutions?.length > 0 && (
-            <section className="space-y-4 rounded-xl border border-[#e5e2d5] bg-white p-4 sm:p-5">
+            <section className="space-y-4 nm-card nm-card-padding">
               <div>
-                <h3 className="font-semibold text-[#20382a]">Resolution evidence</h3>
+                <h3 className="nm-card-title">Resolution evidence</h3>
                 <p className="mt-1 text-sm text-[#68736a]">After-work evidence submitted by the officer.</p>
               </div>
               {issue.resolutions.map((resolution) => (
@@ -221,8 +221,8 @@ function ComplaintDetails({ issue, onClose, onRefresh }) {
           )}
 
           {issue.progressUpdates?.length > 0 && (
-            <section className="rounded-xl border border-[#e5e2d5] bg-white p-4 sm:p-5">
-              <h3 className="font-semibold text-[#20382a]">Officer progress updates</h3>
+            <section className="nm-card nm-card-padding">
+              <h3 className="nm-card-title">Officer progress updates</h3>
               <ol className="mt-3 space-y-3">
                 {issue.progressUpdates.map((update) => (
                   <li key={update.id} className="rounded-lg border border-[#ece9df] p-3">
@@ -238,8 +238,8 @@ function ComplaintDetails({ issue, onClose, onRefresh }) {
           )}
 
           <section>
-            <div className="rounded-xl border border-[#e5e2d5] bg-white p-4">
-              <h3 className="font-semibold text-[#20382a]">Team assignment history</h3>
+            <div className="nm-card nm-card-padding">
+              <h3 className="nm-card-title">Team assignment history</h3>
               {issue.teamAssignmentHistory.length === 0 ? <p className="mt-2 text-sm text-[#68736a]">No team assignment history.</p> : (
                 <ol className="mt-3 space-y-3">
                   {issue.teamAssignmentHistory.map((event) => <li key={event.id} className="border-l-2 border-[#d8c58f] pl-3 text-sm">
@@ -342,49 +342,51 @@ export default function Complaints() {
   }
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="mt-2 text-sm leading-6 tracking-[0.16em] text-[#9a7832]">Review reported issues, citizen submissions, assessments, locations, and team routing.</h1>
+    <div className="nm-page">
+      <header className="nm-page-header">
+        <p className="nm-page-eyebrow">Civic issue management</p>
+        <h1 className="nm-page-title">Complaints</h1>
+        <p className="nm-page-description">Review reported issues, citizen submissions, assessments, locations, and team routing.</p>
       </header>
 
-      <section className="rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm sm:p-5">
+      <section className="nm-card nm-card-padding">
         {optionsError && <div className="mb-4"><ErrorState onRetry={() => setOptionsRetry((value) => value + 1)}>{optionsError}</ErrorState></div>}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-sm font-medium text-[#34483a]">Status
-            <select value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+            <select value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} className="nm-control mt-1 w-full">
               <option value="">Active issues</option>{STATUSES.map((value) => <option key={value} value={value}>{value === 'ALL' ? 'All issues, including merged' : humanize(value)}</option>)}
             </select>
           </label>
           <label className="text-sm font-medium text-[#34483a]">Department
-            <select value={department} onChange={(event) => { setDepartment(event.target.value); setOffset(0); }} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+            <select value={department} onChange={(event) => { setDepartment(event.target.value); setOffset(0); }} className="nm-control mt-1 w-full">
               <option value="">All departments</option>{DEPARTMENTS.map((value) => <option key={value}>{value}</option>)}
             </select>
           </label>
           <label className="text-sm font-medium text-[#34483a]">AI category
-            <select value={category} onChange={(event) => { setCategory(event.target.value); setOffset(0); }} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+            <select value={category} onChange={(event) => { setCategory(event.target.value); setOffset(0); }} className="nm-control mt-1 w-full">
               <option value="">All categories</option>{CATEGORIES.map((value) => <option key={value} value={value}>{humanize(value)}</option>)}
             </select>
           </label>
           <label className="text-sm font-medium text-[#34483a]">Ward
-            <select value={wardId} onChange={(event) => { setWardId(event.target.value); setOffset(0); }} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+            <select value={wardId} onChange={(event) => { setWardId(event.target.value); setOffset(0); }} className="nm-control mt-1 w-full">
               <option value="">All wards</option>{wards.map((ward) => <option key={ward.id} value={ward.id}>{ward.code} · {ward.name}</option>)}
             </select>
           </label>
           <label className="text-sm font-medium text-[#34483a]">Team
-            <select value={teamId} onChange={(event) => { setTeamId(event.target.value); setOffset(0); }} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3">
+            <select value={teamId} onChange={(event) => { setTeamId(event.target.value); setOffset(0); }} className="nm-control mt-1 w-full">
               <option value="">All teams</option>{teams.map((team) => <option key={team.id} value={team.id}>{team.ward.code} · {team.name}</option>)}
             </select>
           </label>
           <label className="text-sm font-medium text-[#34483a] sm:col-span-2">Search report title or description
-            <input value={search} onChange={(event) => { setSearch(event.target.value); setOffset(0); }} maxLength={100} className="mt-1 min-h-11 w-full rounded-xl border border-[#d9ded5] px-3" placeholder="Search reports" />
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setOffset(0); }} maxLength={100} className="nm-control mt-1 w-full" placeholder="Search reports" />
           </label>
-          <button type="button" onClick={resetFilters} className="min-h-11 self-end rounded-xl border border-[#d9ded5] px-4 text-sm font-semibold text-[#34483a]">Clear filters</button>
+          <button type="button" onClick={resetFilters} className="nm-button nm-button-secondary self-end">Clear filters</button>
         </div>
       </section>
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-[#20382a]">Civic issues</h2>
+          <h2 className="nm-section-title">Civic issues</h2>
           <button type="button" onClick={() => setRetry((value) => value + 1)} className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#1d4933] hover:bg-white">
             <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh
           </button>
@@ -396,7 +398,7 @@ export default function Complaints() {
                 <li key={issue.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-semibold text-[#20382a]">Issue #{issue.id}</h3>
+                      <h3 className="nm-card-title">Issue #{issue.id}</h3>
                       <span className="rounded-full bg-[#f3f0e5] px-2.5 py-1 text-xs font-semibold text-[#5b624c]">{humanize(issue.status)}</span>
                     </div>
                     <p className="mt-1 text-sm text-[#68736a]">{issue.reportCount} report{issue.reportCount === 1 ? '' : 's'} · {issue.currentTeamAssignment ? `${issue.currentTeamAssignment.ward.name} · ${issue.currentTeamAssignment.teamName}` : 'No team assigned'}</p>

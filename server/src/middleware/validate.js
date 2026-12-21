@@ -1,3 +1,10 @@
+/**
+ * Creates request validation middleware for a Zod schema.
+ *
+ * @param {import('zod').ZodType} schema - Schema used to validate the selected request property.
+ * @param {'body'|'params'|'query'} property - Request property to validate.
+ * @returns {import('express').RequestHandler} Validation middleware.
+ */
 export function validate(schema, property = 'body') {
   return (req, res, next) => {
     const result = schema.safeParse(req[property]);

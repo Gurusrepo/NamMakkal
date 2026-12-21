@@ -8,6 +8,10 @@ import {
   VerificationError, verifyCode, verifyLoginCode, verifyPasswordResetCode
 } from './verification.service.js';
 
+// ==========================================
+// DATABASE STATEMENTS
+// ==========================================
+
 const findByEmail = db.prepare(`SELECT id, display_name, email, password_hash, role, created_at,
   profile_image_key, profile_image_mime_type, phone_number, date_of_birth,
   date_of_birth_verification_status, address, email_verified,
@@ -23,6 +27,12 @@ const insertCitizen = db.prepare(`INSERT INTO users
   VALUES (?,?,?,'CITIZEN',?,?,?,'PENDING_EMAIL_VERIFICATION')`);
 const registrationConflictMessage = 'Unable to complete registration. Sign in if you already have an account.';
 
+/**
+ * Maps a database user row to the public authenticated-user shape.
+ *
+ * @param {Object|null} user - Database user row.
+ * @returns {Object|null} Public user fields.
+ */
 function publicUser(user) {
   if (!user) return null;
   const { id, display_name, email, role, created_at, profile_image_key, phone_number,
@@ -48,6 +58,19 @@ export class AuthError extends Error {
   }
 }
 
+// ==========================================
+// REGISTRATION AND LOGIN
+// ==========================================
+
+/**
+ * Registers a citizen or resumes a pending registration.
+ *
+ * @param {{ email: string, password: string, name: string, phoneNumber: string, dateOfBirth: string, address: string }} input - Registration details.
+ * @returns {Promise<Object>} Email verification challenge details.
+ * @throws {AuthError|VerificationError} If registration or verification delivery fails.
+ *
+ * @sideeffect Writes the citizen account and sends a verification code.
+ */
 export async function register({ email, password, name, phoneNumber, dateOfBirth, address }) {
   const emailAvailability = getVerificationAvailability().email;
   if (!emailAvailability.available) {
@@ -158,6 +181,13 @@ function makeSessionToken(user) {
   });
 }
 
+/**
+ * Authenticates credentials and starts login OTP verification when required.
+ *
+ * @param {{ email: string, password: string }} input - Login credentials.
+ * @returns {Promise<Object>} Authenticated session result or OTP challenge.
+ * @throws {AuthError} If credentials or account state are invalid.
+ */
 export async function login({ email, password }) {
   const normalizedEmail = String(email ?? '').trim().toLowerCase();
   const user = findByEmail.get(normalizedEmail);
@@ -165,6 +195,10 @@ export async function login({ email, password }) {
   if (!matches || user.account_status === 'DEACTIVATED') {
     throw new AuthError('Incorrect password or login details', 401);
   }
+
+  // ==========================================
+  // VERIFICATION AND PASSWORD RESET
+  // ==========================================
 
   if (user.account_status === 'PENDING_EMAIL_VERIFICATION') {
     return requestRegistrationVerification(user);
@@ -186,6 +220,13 @@ function maskEmail(email) {
   return `${local.charAt(0)}***@${domain}`;
 }
 
+/**
+ * Completes login OTP verification and creates a session token.
+ *
+ * @param {{ email: string, code: string }} input - OTP verification details.
+ * @returns {Promise<{ user: Object, token: string }>} Public user and session token.
+ * @throws {VerificationError} If the OTP is invalid or expired.
+ */
 export async function completeLoginOtp({ email, code }) {
   const normalizedEmail = String(email ?? '').trim().toLowerCase();
   const user = findByEmail.get(normalizedEmail);
@@ -200,6 +241,12 @@ export async function completeLoginOtp({ email, code }) {
   return { user: publicUser(verifiedUser), token: makeSessionToken(verifiedUser) };
 }
 
+/**
+ * Resends a login OTP after validating the account credentials.
+ *
+ * @param {{ email: string, password: string }} input - Login credentials.
+ * @returns {Promise<Object>} OTP delivery details.
+ */
 export async function resendLoginOtp({ email, password }) {
   const normalizedEmail = String(email ?? '').trim().toLowerCase();
   const user = findByEmail.get(normalizedEmail);
@@ -213,6 +260,12 @@ export async function resendLoginOtp({ email, password }) {
   return requestLoginVerification(user);
 }
 
+/**
+ * Completes registration email verification.
+ *
+ * @param {{ email: string, code: string }} input - Verification details.
+ * @returns {Promise<Object>} Verification result.
+ */
 export async function completeRegistrationEmail({ email, code }) {
   const user = findByEmail.get(email);
   if (!user || user.account_status === 'DEACTIVATED') {
@@ -226,6 +279,12 @@ export async function completeRegistrationEmail({ email, code }) {
   return { verificationCompleted: true, message: 'Email verified successfully. Your account is eligible to sign in.' };
 }
 
+/**
+ * Resends a registration verification code.
+ *
+ * @param {{ email: string, password: string }} input - Registration credentials.
+ * @returns {Promise<Object>} Verification delivery details.
+ */
 export async function resendRegistrationEmail({ email, password }) {
   const user = findByEmail.get(email);
   const matches = user ? await bcrypt.compare(password, user.password_hash) : false;
@@ -238,6 +297,14 @@ export async function resendRegistrationEmail({ email, password }) {
 
 const passwordResetRequestMessage = 'If an active account with a verified email exists, a reset code will be sent.';
 
+/**
+ * Requests a password-reset code without revealing whether the account exists.
+ *
+ * @param {{ email: string }} input - Requested account email.
+ * @returns {Promise<{ message: string }>} Generic reset response.
+ *
+ * @sideeffect Sends a verification code when the account is active and verified.
+ */
 export async function requestPasswordReset({ email }) {
   const normalizedEmail = String(email ?? '').trim().toLowerCase();
   const user = findByEmail.get(normalizedEmail);
@@ -251,6 +318,14 @@ export async function requestPasswordReset({ email }) {
   return { message: passwordResetRequestMessage };
 }
 
+/**
+ * Verifies a password-reset code and updates the account password hash.
+ *
+ * @param {{ email: string, code: string, password: string }} input - Password reset details.
+ * @returns {Promise<Object>} Password reset result.
+ *
+ * @sideeffect Updates the password hash in SQLite.
+ */
 export async function completePasswordReset({ email, code, password }) {
   const normalizedEmail = String(email ?? '').trim().toLowerCase();
   const user = findByEmail.get(normalizedEmail);
@@ -262,6 +337,19 @@ export async function completePasswordReset({ email, code, password }) {
   return { message: 'Password reset complete. Sign in with your new password.' };
 }
 
+// ==========================================
+// ACCOUNT AND PROFILE MANAGEMENT
+// ==========================================
+
+/**
+ * Deactivates an active account while retaining audit and civic-service records.
+ *
+ * @param {number} userId - Account identifier.
+ * @param {string} password - Password used to confirm deactivation.
+ * @returns {Promise<Object>} Deactivation result.
+ *
+ * @sideeffect Updates account status and increments the session version.
+ */
 export async function deactivateAccount(userId, password) {
   const user = db.prepare('SELECT password_hash,account_status FROM users WHERE id=?').get(userId);
   if (!user) throw new AuthError('User not found', 404);
@@ -282,6 +370,15 @@ export async function deactivateAccount(userId, password) {
   };
 }
 
+/**
+ * Updates public profile fields and invalidates sessions when phone data changes.
+ *
+ * @param {number} userId - Account identifier.
+ * @param {{ name: string, phoneNumber: string, dateOfBirth: string, address: string }} profile - Profile fields.
+ * @returns {Object} Updated public user.
+ *
+ * @sideeffect Updates user profile fields in SQLite.
+ */
 export function updateProfile(userId, { name, phoneNumber, dateOfBirth, address }) {
   const previous = findPublicUserById.get(userId);
   if (!previous) throw new AuthError('User not found', 404);
@@ -297,12 +394,25 @@ export function updateProfile(userId, { name, phoneNumber, dateOfBirth, address 
   return publicUser(findPublicUserById.get(userId));
 }
 
+/**
+ * Retrieves a public user by identifier.
+ *
+ * @param {number} userId - Account identifier.
+ * @returns {Object} Public user fields.
+ * @throws {AuthError} If the user does not exist.
+ */
 export function getPublicUserById(userId) {
   const user = findPublicUserById.get(userId);
   if (!user) throw new AuthError('User not found', 404);
   return publicUser(user);
 }
 
+/**
+ * Retrieves persisted citizen preferences.
+ *
+ * @param {number} userId - Account identifier.
+ * @returns {Object} Language, appearance, notification, and accessibility preferences.
+ */
 export function getPreferences(userId) {
   const row = db.prepare(`SELECT language,appearance,notification_preferences,accessibility_preferences
     FROM users WHERE id=?`).get(userId);
@@ -315,6 +425,15 @@ export function getPreferences(userId) {
   };
 }
 
+/**
+ * Updates persisted citizen preferences.
+ *
+ * @param {number} userId - Account identifier.
+ * @param {Object} preferences - Validated preference values.
+ * @returns {Object} Updated preferences.
+ *
+ * @sideeffect Updates preference columns in SQLite.
+ */
 export function updatePreferences(userId, preferences) {
   const result = db.prepare(`UPDATE users SET language=?,appearance=?,notification_preferences=?,
     accessibility_preferences=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`)
@@ -324,6 +443,16 @@ export function updatePreferences(userId, preferences) {
   return getPreferences(userId);
 }
 
+/**
+ * Replaces the current profile image and removes obsolete storage objects when safe.
+ *
+ * @param {number} userId - Account identifier.
+ * @param {Object} file - Verified uploaded image.
+ * @param {Object} storage - Storage adapter.
+ * @returns {Promise<{ user: Object, profileImageUrl: string }>} Updated user and signed URL.
+ *
+ * @sideeffect Uploads to Supabase, updates SQLite, and deletes obsolete objects.
+ */
 export async function replaceProfileImage(userId, file, storage) {
   const previous = findPublicUserById.get(userId);
   if (!previous) throw new AuthError('User not found', 404);
@@ -354,6 +483,15 @@ export async function replaceProfileImage(userId, file, storage) {
   return { user: publicUser(findPublicUserById.get(userId)), profileImageUrl };
 }
 
+/**
+ * Removes the current profile image and deletes the storage object when no longer referenced.
+ *
+ * @param {number} userId - Account identifier.
+ * @param {Object} storage - Storage adapter.
+ * @returns {Promise<Object>} Updated public user.
+ *
+ * @sideeffect Clears profile image fields and may delete a storage object.
+ */
 export async function removeProfileImage(userId, storage) {
   const previous = findPublicUserById.get(userId);
   if (!previous) throw new AuthError('User not found', 404);

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
-  AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Clock,
-  ExternalLink, Eye, Filter, Image as ImageIcon, Mail, MessageSquare,
+  CheckCircle2, ChevronLeft, ChevronRight, Clock,
+  ExternalLink, Eye, Filter, Mail, MessageSquare,
   Phone, RefreshCw, Search, User, X, XCircle
 } from 'lucide-react';
 import {
@@ -235,11 +235,13 @@ export default function ReportedProblems() {
   const endIdx = Math.min(offset + PAGE_LIMIT, totalCount);
 
   return (
-    <div className="space-y-6">
+    <div className="nm-page">
       {/* Page Header */}
-      <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <header className="nm-page-header">
         <div>
-          <p className="mt-1 text-sm tracking-[0.16em]  text-[#9a7832]">
+          <p className="nm-page-eyebrow">Issue management</p>
+          <h1 className="nm-page-title">Reported problems</h1>
+          <p className="nm-page-description">
             Review, investigate, and update citizen technical issues and bug reports.
           </p>
         </div>
@@ -249,7 +251,7 @@ export default function ReportedProblems() {
       {/* Filter and Search Bar */}
       <section
         aria-label="Status"
-        className="rounded-2xl border border-[#e5e2d5] bg-white p-4 shadow-sm"
+        className="nm-card nm-card-padding"
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {/* Search Input */}
@@ -313,7 +315,7 @@ export default function ReportedProblems() {
               <button
                 type="button"
                 onClick={handleFilterReset}
-                className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#d9ded5] bg-[#f7f8f5] px-4 text-sm font-semibold text-[#20382a] transition hover:bg-[#eceee8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]"
+                className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#d9ded5] bg-[#f7f8f5] px-4 text-sm nm-card-title transition hover:bg-[#eceee8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#477454]"
               >
                 <X className="h-4 w-4" />
                 Clear filters
@@ -338,7 +340,7 @@ export default function ReportedProblems() {
       ) : items.length === 0 ? (
         <EmptyState>
           <div className="text-center">
-            <p className="font-semibold text-[#20382a]">
+            <p className="nm-card-title">
               {hasActiveFilters
                 ? 'No reported problems found'
                 : 'No citizen bug reports have been submitted yet.'}
@@ -360,9 +362,9 @@ export default function ReportedProblems() {
           </div>
         </EmptyState>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#e5e2d5] bg-white shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-[#20382a]">
+        <div className="nm-table-wrapper">
+          <div>
+            <table className="nm-table">
               <thead className="border-b border-[#e5e2d5] bg-[#f7f8f5] text-xs font-semibold uppercase tracking-wider text-[#758077]">
                 <tr>
                   <th scope="col" className="px-5 py-3.5">
@@ -406,7 +408,7 @@ export default function ReportedProblems() {
                       {/* Title & Description preview */}
                       <td className="max-w-xs px-5 py-4">
                         <div className="flex items-center gap-1.5">
-                          <p className="truncate font-semibold text-[#20382a]">
+                          <p className="truncate nm-card-title">
                             {item.title}
                           </p>
                           {item.hasScreenshot && (
@@ -432,7 +434,7 @@ export default function ReportedProblems() {
 
                       {/* Reporter */}
                       <td className="whitespace-nowrap px-5 py-4">
-                        <p className="text-xs font-semibold text-[#20382a]">
+                        <p className="text-xs nm-card-title">
                           {item.user?.displayName || '—'}
                         </p>
                         <p className="text-xs text-[#758077]">
@@ -483,7 +485,7 @@ export default function ReportedProblems() {
                 type="button"
                 disabled={offset === 0}
                 onClick={() => setOffset((cur) => Math.max(0, cur - PAGE_LIMIT))}
-                className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#d9ded5] bg-white px-3 text-xs font-semibold text-[#20382a] transition hover:bg-[#f7f8f5] disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#d9ded5] bg-white px-3 text-xs nm-card-title transition hover:bg-[#f7f8f5] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
                 Previous
@@ -492,7 +494,7 @@ export default function ReportedProblems() {
                 type="button"
                 disabled={!hasMore}
                 onClick={() => setOffset((cur) => cur + PAGE_LIMIT)}
-                className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#d9ded5] bg-white px-3 text-xs font-semibold text-[#20382a] transition hover:bg-[#f7f8f5] disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#d9ded5] bg-white px-3 text-xs nm-card-title transition hover:bg-[#f7f8f5] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-4 w-4" />
@@ -519,7 +521,7 @@ export default function ReportedProblems() {
                 </span>
                 <h2
                   id="problem-detail-title"
-                  className="text-base font-semibold text-[#20382a]"
+                  className="text-base nm-card-title"
                 >
                   Problem details
                 </h2>
@@ -632,7 +634,7 @@ export default function ReportedProblems() {
                     <div className="grid gap-2 text-sm sm:grid-cols-3">
                       <div className="flex items-center gap-2">
                         <User className="h-4 w-4 text-[#758077]" />
-                        <span className="font-semibold text-[#20382a]">
+                        <span className="nm-card-title">
                           {detailData.user?.displayName || '—'}
                         </span>
                       </div>
@@ -674,7 +676,7 @@ export default function ReportedProblems() {
                   >
                     <div className="flex items-center gap-2">
                       <MessageSquare className="h-4 w-4 text-[#9a7832]" />
-                      <h4 className="text-sm font-semibold text-[#20382a]">
+                      <h4 className="text-sm nm-card-title">
                         Update status &amp; internal notes
                       </h4>
                     </div>
@@ -691,7 +693,7 @@ export default function ReportedProblems() {
                         id="problem-status-select"
                         value={editStatus}
                         onChange={(e) => setEditStatus(e.target.value)}
-                        className="h-11 w-full rounded-xl border border-[#d9ded5] bg-white px-3 text-sm font-semibold text-[#20382a] outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
+                        className="h-11 w-full rounded-xl border border-[#d9ded5] bg-white px-3 text-sm nm-card-title outline-none focus:border-[#477454] focus:ring-4 focus:ring-[#477454]/10"
                       >
                         {STATUSES.map((st) => (
                           <option key={st} value={st}>

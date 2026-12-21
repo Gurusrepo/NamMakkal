@@ -81,12 +81,12 @@ export default function OfficerNotifications() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="nm-page nm-page-wide">
+      <header className="nm-section-header">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9a7832]">Officer updates</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#20382a]">Notifications</h1>
-          <p className="mt-2 text-sm text-[#68736a]">Assignment updates for your ward teams.</p>
+          <p className="nm-page-eyebrow">Officer updates</p>
+          <h1 className="nm-page-title">Notifications</h1>
+          <p className="nm-page-description">Assignment updates for your ward teams.</p>
         </div>
         <div className="flex items-center gap-3">
           <span className="text-sm text-[#68736a]">
@@ -128,7 +128,7 @@ export default function OfficerNotifications() {
                   <span className="inline-flex rounded-full bg-[#edf2eb] px-2.5 py-1 text-xs font-semibold text-[#385743]">
                     Issue assignment
                   </span>
-                  <h2 className="mt-3 text-lg font-semibold text-[#20382a]">{item.title}</h2>
+                  <h2 className="mt-3 nm-section-title">{item.title}</h2>
                 </div>
                 <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                   item.isRead ? 'bg-[#f1f2ef] text-[#68736a]' : 'bg-[#dcebdd] text-[#1d4933]'

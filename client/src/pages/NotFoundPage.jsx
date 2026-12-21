@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import nammakkalLogo from '../assets/nammakkal-logo.png';
-import nammakkalLogogreen from '../assets/nammakkal-logo-green.png'
 
 export default function NotFoundPage() {
   return (
